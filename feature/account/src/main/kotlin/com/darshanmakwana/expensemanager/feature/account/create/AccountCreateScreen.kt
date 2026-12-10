@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,6 +43,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darshanmakwana.expensemanager.core.designsystem.components.IconAndColorComponent
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmAmountField
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomActionBar
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmConfirm
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmDeleteConfirm
@@ -182,6 +186,8 @@ private fun AccountCreateScaffoldView(
             totalAmount = state.totalAmount,
             totalAmountBackgroundColor = state.totalAmountBackgroundColor,
             customImagePath = state.customImagePath,
+            canPayBill = state.showDeleteButton && state.type.value == AccountType.CREDIT,
+            onPayBill = { onAction.invoke(AccountCreateAction.PayBill) },
             onCaptureRequested = onCaptureRequested,
             onGalleryRequested = onGalleryRequested,
             onRemoveImage = { onAction.invoke(AccountCreateAction.RemoveImage) },
@@ -201,6 +207,8 @@ private fun AccountCreateScreen(
     totalAmount: String,
     totalAmountBackgroundColor: Int,
     customImagePath: String? = null,
+    canPayBill: Boolean = false,
+    onPayBill: () -> Unit = {},
     onCaptureRequested: () -> Unit = {},
     onGalleryRequested: () -> Unit = {},
     onRemoveImage: () -> Unit = {},
@@ -252,6 +260,16 @@ private fun AccountCreateScreen(
                     )
                 }
             }
+        }
+
+        if (canPayBill) {
+            EmButton(
+                text = stringResource(R.string.pay_credit_card_bill),
+                onClick = onPayBill,
+                variant = EmButtonVariant.Secondary,
+                size = EmButtonSize.Large,
+                leadingIcon = Icons.Rounded.CreditCard,
+            )
         }
 
         EmSection(title = stringResource(R.string.appearance)) {

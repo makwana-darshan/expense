@@ -134,4 +134,9 @@
     <string name="amount_filter_up_to">Up to %1$s</string>
     <string name="no_transactions_in_amount_range">No transactions in this amount range</string>
     <string name="amount_filter_between" translatable="false">%1$s – %2$s</string>
+    <string name="pay_card_bill" tools:ignore="MissingTranslation">Pay credit card bill</string>
+    <string name="pay_from_account" tools:ignore="MissingTranslation">Pay from (Online / Cash)</string>
+    <string name="to_credit_card" tools:ignore="MissingTranslation">Credit card (Credited)</string>
+    <string name="card_bill_transfer_summary" tools:ignore="MissingTranslation">Debits %1$s · Credits %2$s</string>
+    <string name="card_bill_title_hint" tools:ignore="MissingTranslation">e.g. Card bill payment</string>
 </resources>

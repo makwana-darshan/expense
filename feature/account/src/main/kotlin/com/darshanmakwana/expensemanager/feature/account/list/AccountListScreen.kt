@@ -43,6 +43,9 @@ import com.darshanmakwana.expensemanager.core.designsystem.components.SummaryCar
 import com.darshanmakwana.expensemanager.core.designsystem.components.WidgetHeader
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmAmountSize
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmAmountText
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmEmptyState
@@ -134,6 +137,9 @@ internal fun AccountListContentView(
             onItemClick = {
                 onAction.invoke(AccountListAction.EditAccount(it))
             },
+            onPayBill = {
+                onAction.invoke(AccountListAction.PayBill(it))
+            },
         )
     }
 }
@@ -143,6 +149,7 @@ private fun AccountListScreenContent(
     state: AccountListState,
     onItemClick: ((AccountUiModel) -> Unit)?,
     modifier: Modifier = Modifier,
+    onPayBill: ((AccountUiModel) -> Unit)? = null,
 ) {
     Box(modifier = modifier) {
         if (state.accounts.isEmpty()) {
@@ -195,6 +202,29 @@ private fun AccountListScreenContent(
                         position = EmCardPosition.of(index, state.accounts),
                         trailingContent = {
                             AccountItemDefaults.ChevronTrailing()
+                        },
+                        footerContent = if (account.type == AccountType.CREDIT && onPayBill != null) {
+                            {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(
+                                            horizontal = EmTheme.spacing.lg,
+                                            vertical = EmTheme.spacing.sm,
+                                        ),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    EmButton(
+                                        text = stringResource(R.string.pay_bill),
+                                        onClick = { onPayBill(account) },
+                                        variant = EmButtonVariant.Secondary,
+                                        size = EmButtonSize.Small,
+                                        leadingIcon = Icons.Rounded.CreditCard,
+                                    )
+                                }
+                            }
+                        } else {
+                            null
                         },
                     )
                 }
@@ -295,6 +325,8 @@ fun DashBoardAccountItem(
     modifier: Modifier = Modifier,
     customImagePath: String? = null,
     onItemClick: (() -> Unit) = {},
+    onPayBillClick: (() -> Unit)? = null,
+    reservePayBillSpace: Boolean = false,
 ) {
     val hasCreditLimit = !availableCreditLimit.isNullOrBlank()
 
@@ -368,6 +400,20 @@ fun DashBoardAccountItem(
                 color = EmTheme.colors.scheme.onSurfaceVariant,
                 maxLines = 1,
             )
+
+            if (onPayBillClick != null) {
+                Spacer(Modifier.height(EmTheme.spacing.sm))
+                EmButton(
+                    text = stringResource(R.string.pay_bill),
+                    onClick = onPayBillClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = EmButtonVariant.Secondary,
+                    size = EmButtonSize.Small,
+                    leadingIcon = Icons.Rounded.CreditCard,
+                )
+            } else if (reservePayBillSpace) {
+                Spacer(Modifier.height(EmTheme.spacing.sm + 32.dp))
+            }
         }
     }
 }

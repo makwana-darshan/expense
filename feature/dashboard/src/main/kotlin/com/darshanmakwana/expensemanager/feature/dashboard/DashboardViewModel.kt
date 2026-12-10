@@ -301,6 +301,13 @@ class DashboardViewModel(
         when (action) {
             is DashboardAction.OpenAccountEdit -> openAccountCreate(action.account.id)
 
+            is DashboardAction.PayCardBill -> appComposeNavigator.navigate(
+                ExpenseManagerScreens.TransactionCreate(
+                    id = null,
+                    payCardAccountId = action.account.id,
+                ),
+            )
+
             DashboardAction.OpenAccountList -> openAccountList()
 
             DashboardAction.OpenSettings -> openSettings()

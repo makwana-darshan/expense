@@ -75,6 +75,3 @@ include(":feature:about")
 include(":core:settings")
 
 include(":lint-rules")
-
-// Umbrella module: the one iOS framework ("Shared") the iOS app links (OpenSpec change add-ios-smoke-app).
-include(":shared")

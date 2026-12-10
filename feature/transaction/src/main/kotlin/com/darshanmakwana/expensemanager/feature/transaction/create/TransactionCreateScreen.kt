@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -229,10 +230,10 @@ private fun TransactionCreateScreenContent(
                 onNavigationClick = {
                     onAction.invoke(TransactionCreateAction.ClosePage)
                 },
-                title = if (state.showDeleteButton) {
-                    stringResource(R.string.edit_transaction)
-                } else {
-                    stringResource(R.string.create_transaction)
+                title = when {
+                    state.showDeleteButton -> stringResource(R.string.edit_transaction)
+                    state.isCardBillPayment -> stringResource(R.string.pay_card_bill)
+                    else -> stringResource(R.string.create_transaction)
                 },
                 actions = {
                     if (state.showDeleteButton) {
@@ -300,8 +301,23 @@ private fun AccountSelectionView(
             onAction.invoke(TransactionCreateAction.DismissAccountSelection)
         },
     ) {
+        val accountsForPicker = if (state.isCardBillPayment) {
+            when (state.accountSelection) {
+                AccountSelection.FROM_ACCOUNT ->
+                    state.accounts
+                        .filter { it.type != AccountType.CREDIT && it.id != state.selectedToAccount.id }
+                        .ifEmpty { state.accounts }
+
+                AccountSelection.TO_ACCOUNT ->
+                    state.accounts
+                        .filter { it.type == AccountType.CREDIT }
+                        .ifEmpty { state.accounts }
+            }
+        } else {
+            state.accounts
+        }
         AccountSelectionScreen(
-            accounts = state.accounts,
+            accounts = accountsForPicker,
             selectedAccount = when (state.accountSelection) {
                 AccountSelection.FROM_ACCOUNT -> state.selectedFromAccount
                 AccountSelection.TO_ACCOUNT -> state.selectedToAccount
@@ -389,6 +405,15 @@ private fun TransactionCreateContent(
                             onAction.invoke(TransactionCreateAction.ChangeTransactionType(it))
                         },
                     )
+                    if (state.hasCreditCardAccount) {
+                        Spacer(modifier = Modifier.height(EmTheme.spacing.sm))
+                        EmChip(
+                            label = stringResource(R.string.pay_card_bill),
+                            selected = state.isCardBillPayment,
+                            onClick = { onAction.invoke(TransactionCreateAction.ToggleCardBillPayment) },
+                            leadingIcon = Icons.Rounded.CreditCard,
+                        )
+                    }
                 }
             }
         }
@@ -469,7 +494,9 @@ private fun TransactionCreateContent(
                         singleLine = true,
                         maxLines = 1,
                         leadingIcon = Icons.Outlined.Edit,
-                        placeholder = stringResource(id = R.string.title_hint),
+                        placeholder = stringResource(
+                            id = if (state.isCardBillPayment) R.string.card_bill_title_hint else R.string.title_hint,
+                        ),
                         label = stringResource(id = R.string.title),
                         isError = state.notes.valueError,
                         supportingText = stringResource(id = R.string.title_error_message)
@@ -516,10 +543,10 @@ private fun TransactionCreateContent(
 
         EmSection(
             title = stringResource(
-                id = if (state.transactionType == TransactionType.TRANSFER) {
-                    R.string.from_account
-                } else {
-                    R.string.select_account
+                id = when {
+                    state.isCardBillPayment -> R.string.pay_from_account
+                    state.transactionType == TransactionType.TRANSFER -> R.string.from_account
+                    else -> R.string.select_account
                 },
             ),
         ) {
@@ -549,25 +576,46 @@ private fun TransactionCreateContent(
             enter = fadeIn(tween(200)) + expandVertically(tween(250)),
             exit = fadeOut(tween(150)) + shrinkVertically(tween(200)),
         ) {
-            EmSection(title = stringResource(R.string.to_account)) {
-                AccountItem(
-                    name = state.selectedToAccount.name,
-                    icon = state.selectedToAccount.storedIcon.name,
-                    iconBackgroundColor = state.selectedToAccount.storedIcon.backgroundColor,
-                    amount = state.selectedToAccount.amount.amountString,
-                    amountTone = state.selectedToAccount.amountTone,
-                    customImagePath = state.selectedToAccount.storedIcon.customImagePath,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        focusManager.clearFocus(force = true)
-                        onAction.invoke(
-                            TransactionCreateAction.ShowAccountSelection(AccountSelection.TO_ACCOUNT),
+            EmSection(
+                title = stringResource(
+                    id = if (state.isCardBillPayment) R.string.to_credit_card else R.string.to_account,
+                ),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    AccountItem(
+                        name = state.selectedToAccount.name,
+                        icon = state.selectedToAccount.storedIcon.name,
+                        iconBackgroundColor = state.selectedToAccount.storedIcon.backgroundColor,
+                        amount = state.selectedToAccount.amount.amountString,
+                        amountTone = state.selectedToAccount.amountTone,
+                        customImagePath = state.selectedToAccount.storedIcon.customImagePath,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            onAction.invoke(
+                                TransactionCreateAction.ShowAccountSelection(AccountSelection.TO_ACCOUNT),
+                            )
+                        },
+                        trailingContent = {
+                            AccountItemDefaults.ChevronTrailing()
+                        },
+                    )
+                    if (state.isCardBillPayment || state.selectedToAccount.type == AccountType.CREDIT) {
+                        EmText(
+                            text = stringResource(
+                                R.string.card_bill_transfer_summary,
+                                state.selectedFromAccount.name,
+                                state.selectedToAccount.name,
+                            ),
+                            role = EmTextRole.Supporting,
+                            color = EmTextColor.Supporting,
+                            modifier = Modifier.padding(
+                                top = EmTheme.spacing.xs,
+                                start = EmTheme.spacing.xs,
+                            ),
                         )
-                    },
-                    trailingContent = {
-                        AccountItemDefaults.ChevronTrailing()
-                    },
-                )
+                    }
+                }
             }
         }
 

@@ -16,6 +16,8 @@ sealed class DashboardAction {
 
     data class OpenAccountEdit(val account: AccountUiModel) : DashboardAction()
 
+    data class PayCardBill(val account: AccountUiModel) : DashboardAction()
+
     data object OpenAccountList : DashboardAction()
 
     /** "Fix" on the automatic-backup-failed banner. */

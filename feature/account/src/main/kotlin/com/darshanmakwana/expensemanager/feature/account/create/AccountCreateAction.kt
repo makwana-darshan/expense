@@ -15,4 +15,6 @@ sealed class AccountCreateAction {
     data class ImagePicked(val uri: String) : AccountCreateAction()
 
     data object RemoveImage : AccountCreateAction()
+
+    data object PayBill : AccountCreateAction()
 }

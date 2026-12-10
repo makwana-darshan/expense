@@ -11,19 +11,15 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 /**
- * `darshanmakwana.plugin.room`: Room 3 (androidx.room3) with KSP (OpenSpec change
- * make-core-database-multiplatform, design D3). The Room Gradle plugin exports the schemas to
- * `<module>/schemas` (`<database class>/<version>.json`) and copies them into the instrumented
- * tests' assets for `MigrationTestHelper`.
+ * `darshanmakwana.plugin.room`: Room 3 (androidx.room3) with KSP. The Room Gradle plugin exports
+ * the schemas to `<module>/schemas` (`<database class>/<version>.json`) and copies them into the
+ * instrumented tests' assets for `MigrationTestHelper`.
  *
- * - In a Kotlin Multiplatform module (apply after `darshanmakwana.plugin.kmp.library`): the runtime in
- *   `commonMain`, the compiler for the Android and both iOS targets, and `-lsqlite3` for iOS
- *   binaries (NativeSQLiteDriver uses the system SQLite, design D6).
+ * - In a KMP-layout Android module (apply after `darshanmakwana.plugin.kmp.library`): the runtime
+ *   in `commonMain` and the compiler in `kspAndroid`.
  * - In an Android-only module: the runtime in `implementation`, the compiler in `ksp`.
  */
 class AndroidRoomPlugin : Plugin<Project> {
@@ -44,7 +40,7 @@ class AndroidRoomPlugin : Plugin<Project> {
                         implementation(runtime.get())
                     }
                     // AGP's KMP plugin has Android resources (and with them assets) off by default,
-                    // so the device tests get no assets for the schemas below (design D8).
+                    // so the device tests get no assets for the schemas below.
                     if (file("src/androidDeviceTest").exists()) {
                         val android = (this as ExtensionAware).extensions.let { it.findByName("android") ?: it.findByName("androidLibrary") }
                         checkNotNull(android as? KotlinMultiplatformAndroidLibraryTarget) {
@@ -53,16 +49,9 @@ class AndroidRoomPlugin : Plugin<Project> {
                             enable = true
                         }
                     }
-                    targets.withType<KotlinNativeTarget>().configureEach {
-                        binaries.configureEach {
-                            linkerOpts("-lsqlite3")
-                        }
-                    }
                 }
                 dependencies {
                     add("kspAndroid", compiler)
-                    add("kspIosArm64", compiler)
-                    add("kspIosSimulatorArm64", compiler)
                 }
                 addSchemasToDeviceTestAssets()
             } else {

@@ -12,16 +12,12 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * `darshanmakwana.plugin.kmp.library`: a Kotlin Multiplatform library shared between the Android app
- * and iOS (OpenSpec change add-kmp-foundation-module, design D1, D2, D6).
+ * `darshanmakwana.plugin.kmp.library`: Android library configured through AGP 9's
+ * `com.android.kotlin.multiplatform.library` plugin (`commonMain`/`androidMain`).
  *
- * - Android target through AGP 9's com.android.kotlin.multiplatform.library (com.android.library
- *   can't be combined with KMP under AGP 9). Namespace from the module path, SDK levels from
- *   AndroidConfigExt.kt, JVM 17 like every other module, host (JVM) tests on.
- * - iOS: iosArm64 (devices) and iosSimulatorArm64 (Apple Silicon simulators). iPhone, iOS 16+.
- *   On hosts without Xcode (Linux CI) Kotlin skips these targets; see gradle.properties.
- * - commonTest gets kotlin("test"), so the same tests run on the JVM and on the iOS simulator.
- * - `test` runs the Android host tests, so `./gradlew test` keeps covering shared modules.
+ * - Namespace from the module path, SDK levels from `AndroidConfigExt.kt`, JVM 17, host (JVM) tests on.
+ * - `commonTest` gets `kotlin("test")`.
+ * - `test` runs `testAndroidHostTest`, so `./gradlew test` covers these modules.
  */
 class KmpLibraryConfigPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -61,9 +57,6 @@ class KmpLibraryConfigPlugin : Plugin<Project> {
                         jvmTarget.set(JvmTarget.JVM_17)
                     }
                 }
-
-                iosArm64()
-                iosSimulatorArm64()
 
                 compilerOptions {
                     allWarningsAsErrors.set(

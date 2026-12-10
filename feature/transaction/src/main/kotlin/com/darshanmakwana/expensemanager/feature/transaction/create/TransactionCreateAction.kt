@@ -77,4 +77,7 @@ sealed class TransactionCreateAction {
 
     /** Play services is downloading the scanner; it opens by itself when ready. */
     data object ReceiptScannerPreparing : TransactionCreateAction()
+
+    /** Toggles Credit Card bill payment mode (Transfer from Online/Cash -> Credit Card). */
+    data object ToggleCardBillPayment : TransactionCreateAction()
 }

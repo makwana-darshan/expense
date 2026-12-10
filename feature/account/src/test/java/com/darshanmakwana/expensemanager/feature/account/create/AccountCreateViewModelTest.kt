@@ -13,11 +13,13 @@ import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.G
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetDefaultCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
 import com.darshanmakwana.expensemanager.core.model.AccountDeleteImpact
+import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.Amount
 import com.darshanmakwana.expensemanager.core.model.Currency
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerArgsNames
+import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.AccountRepository
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
 import com.darshanmakwana.expensemanager.core.repository.CurrencyRepository
@@ -371,5 +373,20 @@ class AccountCreateViewModelTest : BaseCoroutineTest() {
 
         verify(accountRepository, never()).deleteAccount(any())
         verify(appComposeNavigator, never()).popBackStack()
+    }
+
+    @Test
+    fun `pay bill navigates to TransactionCreate with the credit card id`() = runTest {
+        whenever(accountRepository.findAccount("accountId")).thenReturn(
+            Resource.Success(FAKE_ACCOUNT.copy(type = AccountType.CREDIT)),
+        )
+        accountCreateViewModel = editViewModel("accountId")
+        advanceUntilIdle()
+
+        accountCreateViewModel.processAction(AccountCreateAction.PayBill)
+
+        verify(appComposeNavigator).navigate(
+            ExpenseManagerScreens.TransactionCreate(id = null, payCardAccountId = FAKE_ACCOUNT.id),
+        )
     }
 }

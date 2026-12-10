@@ -86,12 +86,22 @@ class AccountListViewModel(
         appComposeNavigator.navigate(ExpenseManagerScreens.AccountReOrderScreen)
     }
 
+    private fun openPayCardBill(account: AccountUiModel) {
+        appComposeNavigator.navigate(
+            ExpenseManagerScreens.TransactionCreate(
+                id = null,
+                payCardAccountId = account.id,
+            ),
+        )
+    }
+
     fun processAction(action: AccountListAction) {
         when (action) {
             AccountListAction.ClosePage -> closePage()
             AccountListAction.CreateAccount -> openCreateScreen(null)
             is AccountListAction.EditAccount -> openCreateScreen(action.accountUiModel)
             AccountListAction.OpenReOrder -> openAccountReOrderScreen()
+            is AccountListAction.PayBill -> openPayCardBill(action.accountUiModel)
         }
     }
 }

@@ -11,6 +11,7 @@ import com.darshanmakwana.expensemanager.core.model.Currency
 import com.darshanmakwana.expensemanager.core.model.isCredit
 import com.darshanmakwana.expensemanager.core.model.isRegular
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
+import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.AccountRepository
 import com.darshanmakwana.expensemanager.core.repository.CurrencyRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
@@ -157,5 +158,14 @@ class AccountListViewModelTest : BaseCoroutineTest() {
     fun checkClosePageNavigation() = runTest {
         accountListViewModel.processAction(AccountListAction.ClosePage)
         verify(appComposeNavigator, times(1)).popBackStack()
+    }
+
+    @Test
+    fun checkPayBillNavigation() = runTest {
+        val card = getRandomAccountUiModel(1).first()
+        accountListViewModel.processAction(AccountListAction.PayBill(card))
+        verify(appComposeNavigator, times(1)).navigate(
+            ExpenseManagerScreens.TransactionCreate(id = null, payCardAccountId = card.id),
+        )
     }
 }

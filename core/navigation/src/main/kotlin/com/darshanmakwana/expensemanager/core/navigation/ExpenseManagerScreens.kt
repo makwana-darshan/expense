@@ -82,6 +82,8 @@ sealed class ExpenseManagerScreens {
     /**
      * [repeat] pre-selects a repeat frequency (a RecurringFrequency name) for a new transaction,
      * e.g. when adding from the recurring transactions screen. Ignored when editing ([id] set).
+     * [payCardAccountId] opens the form pre-configured as a credit card bill payment (Transfer
+     * from a regular/online/cash account to that credit card, pre-filled with the card's due balance).
      */
     @Serializable
     data class TransactionCreate(
@@ -89,6 +91,7 @@ sealed class ExpenseManagerScreens {
         val repeat: String? = null,
         // Opened from the system share sheet: prefill from the shared receipt.
         val fromShare: Boolean = false,
+        val payCardAccountId: String? = null,
     ) : ExpenseManagerScreens()
 
     /** Edits a repeating transaction rule (the parent of every future occurrence). */
@@ -121,6 +124,7 @@ object ExpenseManagerArgsNames {
     const val ID: String = "id"
     const val REPEAT: String = "repeat"
     const val FROM_SHARE: String = "fromShare"
+    const val PAY_CARD_ACCOUNT_ID: String = "payCardAccountId"
     const val LICENSE_NAME: String = "name"
     const val PERIOD: String = "period"
     const val PERSON_ID: String = "personId"

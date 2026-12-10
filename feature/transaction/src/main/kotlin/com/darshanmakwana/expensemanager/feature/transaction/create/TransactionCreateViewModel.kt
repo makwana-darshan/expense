@@ -117,6 +117,19 @@ class TransactionCreateViewModel(
         savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank() &&
             savedStateHandle.get<Boolean>(ExpenseManagerArgsNames.FROM_SHARE) == true
 
+    // Opened via "Pay bill" on a credit card: pre-select Transfer from Online/Cash -> Card.
+    private val initialPayCardAccountId: String? =
+        if (savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank()) {
+            savedStateHandle.get<String>(ExpenseManagerArgsNames.PAY_CARD_ACCOUNT_ID)
+                ?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+
+    private var cardBillInitialized = false
+    private var lastAutoFilledCardDue: String? = null
+    private var accountBalances: Map<String, Double> = emptyMap()
+
     private val _event = Channel<TransactionCreateEvent>()
     val event = _event.receiveAsFlow()
 
@@ -344,8 +357,8 @@ class TransactionCreateViewModel(
     // it off in Advanced settings. Editing (an id was passed) always opens on the form.
     private fun openCalculatorIfEnabled(savedStateHandle: SavedStateHandle) {
         if (!savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank()) return
-        // A shared receipt opens on the filled form (the keypad only when no amount was found).
-        if (fromShare) return
+        // A shared receipt or credit card bill shortcut opens directly on the filled form.
+        if (fromShare || initialPayCardAccountId != null) return
         viewModelScope.launch {
             if (settingsRepository.isAutoOpenCalculator().first()) {
                 _state.update { it.copy(showNumberPad = true) }
@@ -363,6 +376,7 @@ class TransactionCreateViewModel(
             getCurrencyUseCase.invoke(),
             getAllAccountsUseCase.invoke(),
         ) { currency, accounts ->
+            accountBalances = accounts.associate { it.id to it.amount }
             val mappedAccounts = mapAccountsToUiModels(accounts, currency)
             val defaultAccountId = settingsRepository.getDefaultAccount().firstOrNull()
             val preferredAccount = mappedAccounts.find { it.id == defaultAccountId }
@@ -379,10 +393,38 @@ class TransactionCreateViewModel(
                 mappedAccounts.firstOrNull { it.id !in ids }
             }
 
+            val hasCreditCard = mappedAccounts.any { it.type == AccountType.CREDIT }
+            val payCardTarget = if (initialPayCardAccountId != null && !cardBillInitialized && mappedAccounts.isNotEmpty()) {
+                mappedAccounts.find { it.id == initialPayCardAccountId }
+                    ?: mappedAccounts.firstOrNull { it.type == AccountType.CREDIT }
+            } else {
+                null
+            }
+            if (payCardTarget != null) {
+                cardBillInitialized = true
+                transactionType.value = TransactionType.TRANSFER
+            }
+
             _state.update { current ->
                 val from: AccountUiModel
                 val to: AccountUiModel
-                if (previousIds.isNullOrEmpty()) {
+                var nextAmount = current.amount
+                var nextType = current.transactionType
+                var nextCardBill = current.isCardBillPayment
+                var nextShowNumberPad = current.showNumberPad
+                if (payCardTarget != null) {
+                    from = preferredPayFromAccount(mappedAccounts, defaultAccountId, excludeId = payCardTarget.id)
+                        ?: preferredAccount
+                    to = payCardTarget
+                    nextType = TransactionType.TRANSFER
+                    nextCardBill = true
+                    nextShowNumberPad = false
+                    val formattedDue = dueAmountText(payCardTarget)
+                    if (formattedDue != null) {
+                        lastAutoFilledCardDue = formattedDue
+                        nextAmount = current.amount.copy(value = formattedDue, valueError = false)
+                    }
+                } else if (previousIds.isNullOrEmpty()) {
                     from = preferredAccount
                     to = firstOtherAccount(mappedAccounts, from.id) ?: from
                 } else {
@@ -405,6 +447,11 @@ class TransactionCreateViewModel(
                 current.copy(
                     currency = currency,
                     accounts = mappedAccounts,
+                    hasCreditCardAccount = hasCreditCard,
+                    transactionType = nextType,
+                    isCardBillPayment = nextCardBill,
+                    amount = nextAmount,
+                    showNumberPad = nextShowNumberPad,
                     selectedFromAccount = from,
                     selectedToAccount = to,
                 )
@@ -494,6 +541,8 @@ class TransactionCreateViewModel(
                             value = numberFormatRepository.formatForEditing(transaction.amount.amount),
                         ),
                         transactionType = transaction.type,
+                        isCardBillPayment = transaction.type.isTransfer() &&
+                            transaction.toAccount?.type == AccountType.CREDIT,
                         dateTime = transaction.createdOn,
                         notes = current.notes.copy(value = transaction.notes, valueError = false),
                         selectedCategory = transaction.category,
@@ -502,6 +551,14 @@ class TransactionCreateViewModel(
                                 transaction.fromAccount.amount,
                                 current.currency,
                             ),
+                            if (transaction.fromAccount.type == AccountType.CREDIT) {
+                                getFormattedAmountUseCase.invoke(
+                                    transaction.fromAccount.getAvailableCreditLimit(),
+                                    current.currency,
+                                )
+                            } else {
+                                null
+                            },
                         ),
                         selectedToAccount = transaction.toAccount?.let { toAccount ->
                             toAccount.toAccountUiModel(
@@ -509,6 +566,14 @@ class TransactionCreateViewModel(
                                     toAccount.amount,
                                     current.currency,
                                 ),
+                                if (toAccount.type == AccountType.CREDIT) {
+                                    getFormattedAmountUseCase.invoke(
+                                        toAccount.getAvailableCreditLimit(),
+                                        current.currency,
+                                    )
+                                } else {
+                                    null
+                                },
                             )
                         } ?: defaultAccount,
                         showDeleteButton = true,
@@ -887,11 +952,72 @@ class TransactionCreateViewModel(
             // A receipt's category suggestions belong to the type it was read as.
             current.copy(
                 transactionType = type,
+                isCardBillPayment = false,
                 notes = if (type.isTransfer()) current.notes.copy(valueError = false) else current.notes,
                 selectedToAccount = toAccount,
                 suggestedCategories = emptyList(),
             )
         }
+    }
+
+    private fun toggleCardBillPayment() {
+        val current = _state.value
+        if (current.isCardBillPayment) {
+            _state.update { it.copy(isCardBillPayment = false) }
+            return
+        }
+        val toCard = current.selectedToAccount.takeIf { it.type == AccountType.CREDIT }
+            ?: current.selectedFromAccount.takeIf { it.type == AccountType.CREDIT }
+            ?: current.accounts.firstOrNull { it.type == AccountType.CREDIT && it.amount.amount < 0.0 }
+            ?: current.accounts.firstOrNull { it.type == AccountType.CREDIT }
+            ?: return
+        val fromAccount = current.selectedFromAccount.takeIf {
+            it.type != AccountType.CREDIT && it.id != toCard.id
+        } ?: preferredPayFromAccount(current.accounts, defaultAccountId = null, excludeId = toCard.id)
+            ?: current.selectedFromAccount
+
+        val currentAmountValue = numberFormatRepository.parseToDouble(current.amount.value) ?: 0.0
+        val shouldPrefillDue = currentAmountValue <= 0.0 || current.amount.value == lastAutoFilledCardDue
+        val formattedDue = if (shouldPrefillDue) dueAmountText(toCard) else null
+        if (formattedDue != null) {
+            lastAutoFilledCardDue = formattedDue
+        }
+
+        journey?.touch(AddFormJourney.FIELD_TYPE)
+        transactionType.update { TransactionType.TRANSFER }
+        _state.update {
+            it.copy(
+                transactionType = TransactionType.TRANSFER,
+                isCardBillPayment = true,
+                selectedFromAccount = fromAccount,
+                selectedToAccount = toCard,
+                notes = it.notes.copy(valueError = false),
+                amount = if (formattedDue != null) {
+                    it.amount.copy(value = formattedDue, valueError = false)
+                } else {
+                    it.amount
+                },
+                suggestedCategories = emptyList(),
+                showNumberPad = false,
+            )
+        }
+    }
+
+    private fun preferredPayFromAccount(
+        accounts: List<AccountUiModel>,
+        defaultAccountId: String?,
+        excludeId: String?,
+    ): AccountUiModel? {
+        val nonCredit = accounts.filter { it.type != AccountType.CREDIT && it.id != excludeId }
+        return nonCredit.find { it.id == defaultAccountId }
+            ?: nonCredit.firstOrNull()
+            ?: firstOtherAccount(accounts, excludeId.orEmpty())
+    }
+
+    private fun dueAmountText(card: AccountUiModel): String? {
+        val balance = accountBalances[card.id] ?: card.amount.amount
+        val due = (-balance).takeIf { it > 0.0 } ?: return null
+        return numberFormatRepository.formatForEditing(due)
     }
 
     private fun firstOtherAccount(
@@ -990,10 +1116,26 @@ class TransactionCreateViewModel(
                         showAccountSelection = false,
                     )
 
-                    AccountSelection.TO_ACCOUNT -> it.copy(
-                        selectedToAccount = action.account,
-                        showAccountSelection = false,
-                    )
+                    AccountSelection.TO_ACCOUNT -> {
+                        val isCardBill = it.isCardBillPayment && action.account.type == AccountType.CREDIT
+                        val currentAmount = numberFormatRepository.parseToDouble(it.amount.value) ?: 0.0
+                        val shouldUpdateDue = isCardBill &&
+                            (currentAmount <= 0.0 || it.amount.value == lastAutoFilledCardDue)
+                        val formattedDue = if (shouldUpdateDue) dueAmountText(action.account) else null
+                        if (formattedDue != null) {
+                            lastAutoFilledCardDue = formattedDue
+                        }
+                        it.copy(
+                            selectedToAccount = action.account,
+                            isCardBillPayment = isCardBill,
+                            amount = if (formattedDue != null) {
+                                it.amount.copy(value = formattedDue, valueError = false)
+                            } else {
+                                it.amount
+                            },
+                            showAccountSelection = false,
+                        )
+                    }
                 }
             }
 
@@ -1055,6 +1197,8 @@ class TransactionCreateViewModel(
                 analyticsRepository.logEvent(AnalyticsEvents.RECEIPT_SCANNER_DOWNLOAD, emptyMap())
                 _event.send(TransactionCreateEvent.ShowMessage(R.string.receipt_scanner_preparing))
             }
+
+            TransactionCreateAction.ToggleCardBillPayment -> toggleCardBillPayment()
         }
     }
 

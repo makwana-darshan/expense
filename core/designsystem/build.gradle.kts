@@ -39,10 +39,6 @@ kotlin {
             api(libs.compose.mp.material3)
             api(libs.compose.mp.material.iconsExtended)
         }
-        // DesignSystemGalleryRenderTest renders the galleries on the iOS simulator (design D6).
-        iosTest.dependencies {
-            implementation(libs.compose.mp.ui.test)
-        }
         getByName("androidMain").dependencies {
             implementation(project(":core:common"))
             api(libs.accompanist.permissions)

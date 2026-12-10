@@ -36,7 +36,7 @@
 - **Private.** Transactions, notes and receipt photos stay on your phone. The app sends only anonymous usage statistics and crash reports (Firebase), and never reads your SMS or bank account
 - **Any currency**, including ₹; UPI, cash and card spends are logged manually in a few taps (no automatic SMS/UPI tracking)
 - **16 languages**, open source under Apache 2.0
-- **Android only** for now; an iPhone version is planned
+- **Built exclusively for Android**
 
 It is also a reference project for modern Android development: a multi-module Clean Architecture codebase with Jetpack Compose, MVI-style state management, Koin, Room and type-safe Compose Navigation.
 
@@ -187,9 +187,9 @@ expensemanager/
 │   ├── settings/        # Number formatting settings
 │   ├── common/          # Utilities & extensions
 │   └── testing/         # Test fixtures
-├── feature/             # account, analysis, budget, category, country, currency,
-│                        # dashboard, export, filter, language, onboarding,
-│                        # reminder, settings, theme, transaction, about
+├── feature/             # about, account, analysis, budget, country, currency,
+│                        # dashboard, debt, export, filter, language,
+│                        # reminder, settings, theme, transaction
 ├── macrobenchmark/      # Startup benchmarks & baseline profile generation
 └── docs/                # Documentation and screenshots
 ```

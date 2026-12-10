@@ -908,4 +908,103 @@ class TransactionCreateViewModelTest : BaseCoroutineTest() {
     }
 
     // endregion
+
+    // region credit card bill payment
+
+    private fun creditAccount(
+        id: String,
+        amount: Double,
+        creditLimit: Double = 5000.0,
+    ) = Account(
+        id = id,
+        name = id,
+        type = AccountType.CREDIT,
+        storedIcon = StoredIcon(name = "credit_card", backgroundColor = "#000000"),
+        amount = amount,
+        creditLimit = creditLimit,
+        createdOn = Clock.System.now(),
+        updatedOn = Clock.System.now(),
+    )
+
+    @Test
+    fun `opening with payCardAccountId pre-selects transfer from online account to credit card with due amount`() = runTest {
+        val online = account("online")
+        val card = creditAccount("card", amount = -1250.0)
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(card, online)))
+        whenever(numberFormatRepository.formatForEditing(1250.0)).thenReturn("1250.00")
+        whenever(numberFormatRepository.parseToDouble("1250.00")).thenReturn(1250.0)
+        whenever(addTransactionUseCase.invoke(any())).thenReturn(Resource.Success(true))
+
+        viewModel = createViewModel(
+            SavedStateHandle(mapOf(ExpenseManagerArgsNames.PAY_CARD_ACCOUNT_ID to "card")),
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertThat(state.isCardBillPayment).isTrue()
+        assertThat(state.transactionType).isEqualTo(TransactionType.TRANSFER)
+        assertThat(state.selectedFromAccount.id).isEqualTo("online")
+        assertThat(state.selectedToAccount.id).isEqualTo("card")
+        assertThat(state.amount.value).isEqualTo("1250.00")
+        assertThat(state.showNumberPad).isFalse()
+
+        viewModel.processAction(TransactionCreateAction.Save)
+        advanceUntilIdle()
+
+        val captor = org.mockito.kotlin.argumentCaptor<Transaction>()
+        verify(addTransactionUseCase).invoke(captor.capture())
+        assertThat(captor.firstValue.type).isEqualTo(TransactionType.TRANSFER)
+        assertThat(captor.firstValue.fromAccountId).isEqualTo("online")
+        assertThat(captor.firstValue.toAccountId).isEqualTo("card")
+        assertThat(captor.firstValue.amount.amount).isEqualTo(1250.0)
+    }
+
+    @Test
+    fun `toggling pay card bill switches to transfer and pre-fills credit card due`() = runTest {
+        val cash = account("cash")
+        val card = creditAccount("visa", amount = -450.0)
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(cash, card)))
+        whenever(numberFormatRepository.formatForEditing(450.0)).thenReturn("450.00")
+        whenever(numberFormatRepository.parseToDouble("0.00")).thenReturn(0.0)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.hasCreditCardAccount).isTrue()
+        viewModel.processAction(TransactionCreateAction.ToggleCardBillPayment)
+
+        val state = viewModel.state.value
+        assertThat(state.isCardBillPayment).isTrue()
+        assertThat(state.transactionType).isEqualTo(TransactionType.TRANSFER)
+        assertThat(state.selectedFromAccount.id).isEqualTo("cash")
+        assertThat(state.selectedToAccount.id).isEqualTo("visa")
+        assertThat(state.amount.value).isEqualTo("450.00")
+        assertThat(state.showNumberPad).isFalse()
+    }
+
+    @Test
+    fun `switching destination credit card updates auto-filled due amount`() = runTest {
+        val bank = account("bank")
+        val card1 = creditAccount("card1", amount = -300.0)
+        val card2 = creditAccount("card2", amount = -820.0)
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(bank, card1, card2)))
+        whenever(numberFormatRepository.formatForEditing(300.0)).thenReturn("300.00")
+        whenever(numberFormatRepository.formatForEditing(820.0)).thenReturn("820.00")
+        whenever(numberFormatRepository.parseToDouble("300.00")).thenReturn(300.0)
+
+        viewModel = createViewModel(
+            SavedStateHandle(mapOf(ExpenseManagerArgsNames.PAY_CARD_ACCOUNT_ID to "card1")),
+        )
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.amount.value).isEqualTo("300.00")
+
+        val card2Ui = viewModel.state.value.accounts.first { it.id == "card2" }
+        viewModel.processAction(TransactionCreateAction.ShowAccountSelection(AccountSelection.TO_ACCOUNT))
+        viewModel.processAction(TransactionCreateAction.SelectAccount(card2Ui))
+
+        assertThat(viewModel.state.value.selectedToAccount.id).isEqualTo("card2")
+        assertThat(viewModel.state.value.amount.value).isEqualTo("820.00")
+    }
+
+    // endregion
 }

@@ -67,6 +67,7 @@ import com.darshanmakwana.expensemanager.core.designsystem.theme.EmTheme
 import com.darshanmakwana.expensemanager.core.designsystem.theme.ExpenseManagerPreviewTheme
 import com.darshanmakwana.expensemanager.core.designsystem.ui.components.TransactionItem
 import com.darshanmakwana.expensemanager.core.designsystem.ui.utils.displayTitle
+import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.AutoBackupError
 import com.darshanmakwana.expensemanager.core.model.CloudSyncStatus
 import com.darshanmakwana.expensemanager.core.model.DashboardSection
@@ -313,6 +314,7 @@ private fun LazyListScope.accountsSection(
                 },
             )
             if (state.accounts.isNotEmpty()) {
+                val hasCreditCard = state.accounts.any { it.type == AccountType.CREDIT }
                 LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -334,6 +336,12 @@ private fun LazyListScope.accountsSection(
                             onItemClick = {
                                 onAction.invoke(DashboardAction.OpenAccountEdit(it))
                             },
+                            onPayBillClick = if (it.type == AccountType.CREDIT) {
+                                { onAction.invoke(DashboardAction.PayCardBill(it)) }
+                            } else {
+                                null
+                            },
+                            reservePayBillSpace = hasCreditCard,
                         )
                     }
                 }

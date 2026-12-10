@@ -21,6 +21,7 @@ import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.model.TextFieldValue
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerArgsNames
+import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsEvents
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsParams
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
@@ -394,6 +395,16 @@ class AccountCreateViewModel(
         }
     }
 
+    private fun openPayCardBill() {
+        val accountId = account?.id ?: return
+        composeNavigator.navigate(
+            ExpenseManagerScreens.TransactionCreate(
+                id = null,
+                payCardAccountId = accountId,
+            ),
+        )
+    }
+
     fun processAction(action: AccountCreateAction) {
         when (action) {
             AccountCreateAction.ClosePage -> cancelEditing()
@@ -403,6 +414,7 @@ class AccountCreateViewModel(
             AccountCreateAction.ShowDeleteDialog -> showDeleteDialog()
             is AccountCreateAction.ImagePicked -> onImagePicked(action.uri)
             AccountCreateAction.RemoveImage -> removeImage()
+            AccountCreateAction.PayBill -> openPayCardBill()
         }
     }
 

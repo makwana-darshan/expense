@@ -49,6 +49,10 @@ data class TransactionCreateState(
     val isReadingReceipt: Boolean = false,
     /** Categories used before for the receipt's payee, most used first; shown as chips. */
     val suggestedCategories: List<Category> = emptyList(),
+    /** True when the user has at least one credit card account, enabling the Pay Card Bill shortcut. */
+    val hasCreditCardAccount: Boolean = false,
+    /** True when paying a credit card bill (Transfer from Online/Bank/Cash to a Credit Card). */
+    val isCardBillPayment: Boolean = false,
 )
 
 enum class AccountSelection {

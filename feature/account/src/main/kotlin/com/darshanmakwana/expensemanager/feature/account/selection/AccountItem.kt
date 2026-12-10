@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmAmountText
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmDivider
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmPreviews
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmText
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextColor
@@ -41,62 +42,69 @@ fun AccountItem(
     onClick: (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     customImagePath: String? = null,
+    footerContent: (@Composable () -> Unit)? = null,
 ) {
     EmCard(
         position = position,
         selected = selected,
         modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (onClick != null) {
-                        Modifier.clickable { onClick.invoke() }
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconAndBackgroundView(
-                icon = icon,
-                iconBackgroundColor = iconBackgroundColor,
-                name = name,
-                customImagePath = customImagePath,
-            )
-            Column(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = EmTheme.spacing.lg),
+                    .fillMaxWidth()
+                    .then(
+                        if (onClick != null) {
+                            Modifier.clickable { onClick.invoke() }
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                EmText(
-                    text = name,
-                    role = EmTextRole.ItemTitle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                IconAndBackgroundView(
+                    icon = icon,
+                    iconBackgroundColor = iconBackgroundColor,
+                    name = name,
+                    customImagePath = customImagePath,
                 )
-                if (subtitle != null) {
-                    Spacer(modifier = Modifier.height(EmTheme.spacing.xxs))
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = EmTheme.spacing.lg),
+                ) {
                     EmText(
-                        text = subtitle,
-                        role = EmTextRole.Supporting,
-                        color = EmTextColor.Supporting,
+                        text = name,
+                        role = EmTextRole.ItemTitle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (subtitle != null) {
+                        Spacer(modifier = Modifier.height(EmTheme.spacing.xxs))
+                        EmText(
+                            text = subtitle,
+                            role = EmTextRole.Supporting,
+                            color = EmTextColor.Supporting,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                if (amount != null && amountTone != null) {
+                    EmAmountText(
+                        amount = amount,
+                        color = emColorOf(amountTone),
+                    )
+                }
+                if (trailingContent != null) {
+                    trailingContent()
                 }
             }
-
-            if (amount != null && amountTone != null) {
-                EmAmountText(
-                    amount = amount,
-                    color = emColorOf(amountTone),
-                )
-            }
-            if (trailingContent != null) {
-                trailingContent()
+            if (footerContent != null) {
+                EmDivider()
+                footerContent()
             }
         }
     }
