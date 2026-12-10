@@ -1,8 +1,8 @@
 package com.darshanmakwana.expensemanager.core.data.repository
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsParams
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsPrivacy
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class AnalyticsPrivacyTest {

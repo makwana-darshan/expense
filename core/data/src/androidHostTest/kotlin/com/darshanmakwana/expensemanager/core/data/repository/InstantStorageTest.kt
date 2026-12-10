@@ -5,7 +5,6 @@ import androidx.room3.useReaderConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.data.mappers.toEntityModel
 import com.darshanmakwana.expensemanager.core.database.ExpenseManagerDatabase
 import com.darshanmakwana.expensemanager.core.database.entity.RecurringTransactionEntity
@@ -13,6 +12,7 @@ import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
 import com.darshanmakwana.expensemanager.core.testing.FAKE_CATEGORY
+import com.google.common.truth.Truth.assertThat
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset

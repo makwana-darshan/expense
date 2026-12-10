@@ -1,9 +1,9 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.debt
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.DebtEntry
 import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.core.model.TransactionType
+import com.google.common.truth.Truth.assertThat
 import kotlin.time.Instant
 import org.junit.Test
 

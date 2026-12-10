@@ -8,13 +8,13 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.datastore.SettingsDataStore
 import com.darshanmakwana.expensemanager.core.foundation.AppCoroutineDispatchers
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.repository.SettingsRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Test

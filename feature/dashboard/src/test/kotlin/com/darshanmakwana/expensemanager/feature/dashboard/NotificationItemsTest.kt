@@ -1,11 +1,11 @@
 package com.darshanmakwana.expensemanager.feature.dashboard
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.Insight
 import com.darshanmakwana.expensemanager.core.model.InsightKind
 import com.darshanmakwana.expensemanager.feature.dashboard.notifications.NotificationItem
 import com.darshanmakwana.expensemanager.feature.dashboard.notifications.WhatsNewRelease
 import com.darshanmakwana.expensemanager.feature.dashboard.notifications.notificationItems
+import com.google.common.truth.Truth.assertThat
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.junit.Test

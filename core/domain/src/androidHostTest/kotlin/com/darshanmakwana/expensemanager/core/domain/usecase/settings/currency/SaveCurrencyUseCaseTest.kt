@@ -1,10 +1,10 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.model.Currency
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.repository.CurrencyRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.mock

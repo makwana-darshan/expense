@@ -30,10 +30,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.play.core.appupdate.AppUpdateManagerFactory
-import com.google.android.play.core.appupdate.AppUpdateOptions
-import com.google.android.play.core.install.model.AppUpdateType
-import com.google.android.play.core.install.model.UpdateAvailability
 import com.darshanmakwana.expensemanager.analytics.UserPropertiesTracker
 import com.darshanmakwana.expensemanager.core.common.utils.DateTimeDisplaySettings
 import com.darshanmakwana.expensemanager.core.designsystem.theme.ExpenseManagerTheme
@@ -50,6 +46,10 @@ import com.darshanmakwana.expensemanager.core.repository.SharedReceiptRepository
 import com.darshanmakwana.expensemanager.ui.AppLockScreen
 import com.darshanmakwana.expensemanager.ui.MainScreen
 import com.darshanmakwana.expensemanager.widget.ACTION_OPEN_FROM_WIDGET
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch

@@ -5,7 +5,6 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.database.ExpenseManagerDatabase
 import com.darshanmakwana.expensemanager.core.database.dao.AccountDao
 import com.darshanmakwana.expensemanager.core.foundation.AppCoroutineDispatchers
@@ -16,6 +15,7 @@ import com.darshanmakwana.expensemanager.core.repository.AccountRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
 import com.darshanmakwana.expensemanager.core.testing.FAKE_SECOND_ACCOUNT
+import com.google.common.truth.Truth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Test

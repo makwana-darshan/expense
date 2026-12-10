@@ -1,8 +1,8 @@
 package com.darshanmakwana.expensemanager.core.data.repository
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.repository.VersionCheckerRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.mock

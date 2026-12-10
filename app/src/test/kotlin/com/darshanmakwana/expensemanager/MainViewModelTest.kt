@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.SyncCloudOnAppOpenUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.PreselectCountryCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.onboarding.GetOnboardingStatusUseCase
@@ -11,6 +10,7 @@ import com.darshanmakwana.expensemanager.core.repository.CloudSyncRepository
 import com.darshanmakwana.expensemanager.core.repository.SettingsRepository
 import com.darshanmakwana.expensemanager.core.repository.ThemeRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf

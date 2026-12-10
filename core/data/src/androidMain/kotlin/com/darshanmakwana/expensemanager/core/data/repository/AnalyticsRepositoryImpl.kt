@@ -2,9 +2,9 @@ package com.darshanmakwana.expensemanager.core.data.repository
 
 import android.os.Bundle
 import android.util.Log
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsPrivacy
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
+import com.google.firebase.analytics.FirebaseAnalytics
 
 class AnalyticsRepositoryImpl(
     private val firebaseAnalytics: FirebaseAnalytics,

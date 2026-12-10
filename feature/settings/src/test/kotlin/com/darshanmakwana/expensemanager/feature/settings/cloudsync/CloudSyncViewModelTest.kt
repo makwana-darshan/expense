@@ -1,7 +1,6 @@
 package com.darshanmakwana.expensemanager.feature.settings.cloudsync
 
 import app.cash.turbine.test
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.ObserveCloudSyncStateUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.SetAutoSyncEnabledUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.SignInWithEmailCloudSyncUseCase
@@ -18,6 +17,7 @@ import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
 import com.darshanmakwana.expensemanager.core.repository.CloudSyncRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.feature.settings.R
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle

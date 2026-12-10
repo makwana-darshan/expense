@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.feature.transaction.recurring
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.Account
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.Category
@@ -9,6 +8,7 @@ import com.darshanmakwana.expensemanager.core.model.RecurringFrequency
 import com.darshanmakwana.expensemanager.core.model.RecurringTransaction
 import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.model.TransactionType
+import com.google.common.truth.Truth.assertThat
 import kotlin.time.Clock
 import org.junit.Test
 

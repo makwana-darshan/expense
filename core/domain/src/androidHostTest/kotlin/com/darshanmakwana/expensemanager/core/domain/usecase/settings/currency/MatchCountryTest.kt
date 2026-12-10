@@ -1,9 +1,9 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.Country
 import com.darshanmakwana.expensemanager.core.model.Currency
 import com.darshanmakwana.expensemanager.core.repository.RegionGuess
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class MatchCountryTest {

@@ -1,10 +1,10 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.account
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
+import com.google.common.truth.Truth
 import org.junit.Test
 
 class CheckAccountValidationUseCaseTest : BaseCoroutineTest() {

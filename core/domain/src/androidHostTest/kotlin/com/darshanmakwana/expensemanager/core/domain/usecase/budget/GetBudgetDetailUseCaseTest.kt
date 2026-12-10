@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.budget
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.transaction.GetTransactionWithFilterUseCase
@@ -15,6 +14,7 @@ import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_BUDGET
 import com.darshanmakwana.expensemanager.core.testing.FAKE_CATEGORY
 import com.darshanmakwana.expensemanager.core.testing.FAKE_EXPENSE_TRANSACTION
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest

@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.feature.currency
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetDefaultCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.SaveCurrencyUseCase
@@ -12,6 +11,7 @@ import com.darshanmakwana.expensemanager.core.repository.CurrencyRepository
 import com.darshanmakwana.expensemanager.core.settings.domain.model.NumberFormatType
 import com.darshanmakwana.expensemanager.core.settings.domain.repository.NumberFormatSettingRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

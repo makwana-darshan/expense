@@ -39,11 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.PermissionState
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.accompanist.permissions.shouldShowRationale
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmIcon
@@ -61,6 +56,11 @@ import com.darshanmakwana.expensemanager.core.designsystem.theme.EmTheme
 import com.darshanmakwana.expensemanager.core.designsystem.theme.ExpenseManagerPreviewTheme
 import com.darshanmakwana.expensemanager.core.designsystem.utils.ObserveAsEvents
 import com.darshanmakwana.expensemanager.core.repository.ShareRepository
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.PermissionState
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalPermissionsApi::class)

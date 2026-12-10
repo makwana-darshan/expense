@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.datastore.AutoBackupDataStore
 import com.darshanmakwana.expensemanager.core.datastore.CurrencyDataStore
 import com.darshanmakwana.expensemanager.core.datastore.DateRangeDataStore
@@ -20,6 +19,7 @@ import com.darshanmakwana.expensemanager.core.datastore.ThemeDataStore
 import com.darshanmakwana.expensemanager.core.datastore.TransactionListFilterDataStore
 import com.darshanmakwana.expensemanager.core.settings.data.datastore.DateTimeFormatSettingsDatastore
 import com.darshanmakwana.expensemanager.core.settings.data.datastore.NumberFormatSettingsDatastore
+import com.google.common.truth.Truth.assertThat
 import java.io.File
 import kotlin.reflect.KClass
 import kotlinx.coroutines.runBlocking

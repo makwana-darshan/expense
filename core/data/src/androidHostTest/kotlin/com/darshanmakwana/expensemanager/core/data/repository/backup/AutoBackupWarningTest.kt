@@ -1,11 +1,11 @@
 package com.darshanmakwana.expensemanager.core.data.repository.backup
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.AutoBackupError
 import com.darshanmakwana.expensemanager.core.model.AutoBackupFrequency
 import com.darshanmakwana.expensemanager.core.model.AutoBackupSettings
 import com.darshanmakwana.expensemanager.core.model.needsAttention
 import com.darshanmakwana.expensemanager.core.model.nextAutoBackupAt
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 /** When Home shows the "automatic backup isn't working" banner. */

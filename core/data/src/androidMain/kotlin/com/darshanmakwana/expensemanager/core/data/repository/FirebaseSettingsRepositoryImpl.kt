@@ -1,7 +1,7 @@
 package com.darshanmakwana.expensemanager.core.data.repository
 
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.darshanmakwana.expensemanager.core.repository.FirebaseSettingsRepository
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 
 class FirebaseSettingsRepositoryImpl(
     private val firebaseRemoteConfig: FirebaseRemoteConfig,

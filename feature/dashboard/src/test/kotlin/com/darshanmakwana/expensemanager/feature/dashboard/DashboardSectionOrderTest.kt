@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.feature.dashboard
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.DashboardSection
 import com.darshanmakwana.expensemanager.core.model.DashboardSection.ACCOUNTS
 import com.darshanmakwana.expensemanager.core.model.DashboardSection.BUDGETS
@@ -9,6 +8,7 @@ import com.darshanmakwana.expensemanager.core.model.DashboardSection.DEBTS
 import com.darshanmakwana.expensemanager.core.model.DashboardSection.SUMMARY
 import com.darshanmakwana.expensemanager.core.model.DashboardSection.TRANSACTIONS
 import com.darshanmakwana.expensemanager.core.model.DashboardSection.UPCOMING
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class DashboardSectionOrderTest {

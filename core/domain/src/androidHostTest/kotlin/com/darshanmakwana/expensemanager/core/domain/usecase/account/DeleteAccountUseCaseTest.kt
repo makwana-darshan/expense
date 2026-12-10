@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.account
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.model.AccountDeleteImpact
 import com.darshanmakwana.expensemanager.core.model.LastAccountDeletionException
 import com.darshanmakwana.expensemanager.core.model.Resource
@@ -8,6 +7,7 @@ import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.repository.AccountRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
+import com.google.common.truth.Truth
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any

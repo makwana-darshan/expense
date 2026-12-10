@@ -1,11 +1,11 @@
 package com.darshanmakwana.expensemanager.feature.transaction.list
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.Amount
 import com.darshanmakwana.expensemanager.core.model.Category
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
 import com.darshanmakwana.expensemanager.core.testing.FAKE_CATEGORY
 import com.darshanmakwana.expensemanager.core.testing.FAKE_EXPENSE_TRANSACTION
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 /**

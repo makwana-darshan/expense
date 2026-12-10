@@ -1,10 +1,10 @@
 package com.darshanmakwana.expensemanager.feature.analysis
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.CategoryChange
 import com.darshanmakwana.expensemanager.core.model.DateRangeType
 import com.darshanmakwana.expensemanager.core.model.PeriodComparison
 import com.darshanmakwana.expensemanager.core.testing.FAKE_CATEGORY
+import com.google.common.truth.Truth.assertThat
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale

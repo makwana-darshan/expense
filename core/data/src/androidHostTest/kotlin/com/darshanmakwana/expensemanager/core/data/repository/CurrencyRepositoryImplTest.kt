@@ -8,7 +8,6 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.datastore.CurrencyDataStore
 import com.darshanmakwana.expensemanager.core.foundation.AppCoroutineDispatchers
 import com.darshanmakwana.expensemanager.core.model.Amount
@@ -18,6 +17,7 @@ import com.darshanmakwana.expensemanager.core.settings.data.repository.NumberFor
 import com.darshanmakwana.expensemanager.core.settings.domain.model.NumberFormatType
 import com.darshanmakwana.expensemanager.core.settings.domain.repository.NumberFormatSettingRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
+import com.google.common.truth.Truth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope

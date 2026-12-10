@@ -1,18 +1,6 @@
 package com.darshanmakwana.expensemanager.core.data.repository
 
 import android.util.Log
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.GoogleAuthProvider
-import com.google.firebase.firestore.DocumentChange
-import com.google.firebase.firestore.DocumentReference
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.PersistentCacheSettings
-import com.google.firebase.firestore.firestoreSettings
-import com.google.firebase.firestore.pipeline.Expression
 import com.darshanmakwana.expensemanager.core.database.dao.AccountDao
 import com.darshanmakwana.expensemanager.core.database.dao.BudgetDao
 import com.darshanmakwana.expensemanager.core.database.dao.CategoryDao
@@ -50,6 +38,18 @@ import com.darshanmakwana.expensemanager.core.model.isTransfer
 import com.darshanmakwana.expensemanager.core.model.milliToDouble
 import com.darshanmakwana.expensemanager.core.repository.CloudSyncChangeObserver
 import com.darshanmakwana.expensemanager.core.repository.CloudSyncRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.PersistentCacheSettings
+import com.google.firebase.firestore.firestoreSettings
+import com.google.firebase.firestore.pipeline.Expression
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlin.math.max

@@ -41,11 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.android.gms.auth.api.identity.AuthorizationRequest
-import com.google.android.gms.auth.api.identity.Identity
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.common.api.Scope
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
@@ -75,6 +70,11 @@ import com.darshanmakwana.expensemanager.core.model.nextAutoBackupAt
 import com.darshanmakwana.expensemanager.core.repository.AutoBackupRepository
 import com.darshanmakwana.expensemanager.core.repository.CloudBackupRepository
 import com.darshanmakwana.expensemanager.feature.settings.R
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 

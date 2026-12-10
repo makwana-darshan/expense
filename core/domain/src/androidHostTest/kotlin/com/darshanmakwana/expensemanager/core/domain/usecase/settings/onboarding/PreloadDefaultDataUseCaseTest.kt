@@ -1,10 +1,10 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.settings.onboarding
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.domain.usecase.account.AddAccountUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.category.AddCategoryUseCase
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.Resource
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.mockito.kotlin.any

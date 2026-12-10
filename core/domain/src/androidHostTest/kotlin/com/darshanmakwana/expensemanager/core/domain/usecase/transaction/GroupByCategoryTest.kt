@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.transaction
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.Amount
 import com.darshanmakwana.expensemanager.core.model.Category
 import com.darshanmakwana.expensemanager.core.model.CategoryType
@@ -8,6 +7,7 @@ import com.darshanmakwana.expensemanager.core.model.Transaction
 import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.testing.FAKE_CATEGORY
 import com.darshanmakwana.expensemanager.core.testing.FAKE_EXPENSE_TRANSACTION
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class GroupByCategoryTest {

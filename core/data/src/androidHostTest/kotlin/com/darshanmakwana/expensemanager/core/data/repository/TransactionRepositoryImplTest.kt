@@ -5,7 +5,6 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.data.mappers.toEntityModel
 import com.darshanmakwana.expensemanager.core.database.ExpenseManagerDatabase
 import com.darshanmakwana.expensemanager.core.database.dao.AccountDao
@@ -25,6 +24,7 @@ import com.darshanmakwana.expensemanager.core.testing.FAKE_INCOME_TRANSACTION
 import com.darshanmakwana.expensemanager.core.testing.FAKE_SECOND_ACCOUNT
 import com.darshanmakwana.expensemanager.core.testing.FAKE_SECOND_CATEGORY
 import com.darshanmakwana.expensemanager.core.testing.FAKE_TRANSFER_TRANSACTION
+import com.google.common.truth.Truth
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest

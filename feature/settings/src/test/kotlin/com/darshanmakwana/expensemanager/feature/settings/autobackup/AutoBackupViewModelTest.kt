@@ -1,7 +1,6 @@
 package com.darshanmakwana.expensemanager.feature.settings.autobackup
 
 import app.cash.turbine.test
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.AutoBackupFrequency
 import com.darshanmakwana.expensemanager.core.model.AutoBackupResult
 import com.darshanmakwana.expensemanager.core.model.AutoBackupSettings
@@ -18,6 +17,7 @@ import com.darshanmakwana.expensemanager.core.repository.CloudBackup
 import com.darshanmakwana.expensemanager.core.repository.CloudBackupRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.feature.settings.R
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

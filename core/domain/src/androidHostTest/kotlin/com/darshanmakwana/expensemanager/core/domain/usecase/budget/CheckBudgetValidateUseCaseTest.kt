@@ -1,10 +1,10 @@
 package com.darshanmakwana.expensemanager.core.domain.usecase.budget
 
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_BUDGET
+import com.google.common.truth.Truth
 import org.junit.Test
 
 class CheckBudgetValidateUseCaseTest : BaseCoroutineTest() {

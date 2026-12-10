@@ -1,7 +1,6 @@
 package com.darshanmakwana.expensemanager.feature.settings.restore
 
 import app.cash.turbine.test
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.AutoBackupSettings
 import com.darshanmakwana.expensemanager.core.model.BackupFile
 import com.darshanmakwana.expensemanager.core.model.BackupKind
@@ -13,6 +12,7 @@ import com.darshanmakwana.expensemanager.core.repository.BackupException
 import com.darshanmakwana.expensemanager.core.repository.BackupRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.feature.settings.R
+import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle

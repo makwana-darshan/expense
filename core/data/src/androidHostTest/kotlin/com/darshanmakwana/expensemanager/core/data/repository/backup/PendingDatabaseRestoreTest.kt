@@ -4,8 +4,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.database.PendingDatabaseRestore
+import com.google.common.truth.Truth.assertThat
 import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith

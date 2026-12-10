@@ -2,7 +2,6 @@ package com.darshanmakwana.expensemanager.feature.account.selection
 
 import androidx.compose.ui.util.fastAny
 import app.cash.turbine.test
-import com.google.common.truth.Truth
 import com.darshanmakwana.expensemanager.core.domain.usecase.account.GetAllAccountsUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
@@ -12,6 +11,7 @@ import com.darshanmakwana.expensemanager.core.repository.AccountRepository
 import com.darshanmakwana.expensemanager.core.repository.CurrencyRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.feature.account.list.getRandomAccountData
+import com.google.common.truth.Truth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test

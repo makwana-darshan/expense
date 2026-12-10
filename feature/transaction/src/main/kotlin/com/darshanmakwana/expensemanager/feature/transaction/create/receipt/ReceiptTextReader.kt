@@ -2,12 +2,12 @@ package com.darshanmakwana.expensemanager.feature.transaction.create.receipt
 
 import android.content.Context
 import android.net.Uri
+import com.darshanmakwana.expensemanager.core.domain.usecase.receipt.ReceiptRows
+import com.darshanmakwana.expensemanager.core.domain.usecase.receipt.RecognisedLine
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import com.darshanmakwana.expensemanager.core.domain.usecase.receipt.ReceiptRows
-import com.darshanmakwana.expensemanager.core.domain.usecase.receipt.RecognisedLine
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine

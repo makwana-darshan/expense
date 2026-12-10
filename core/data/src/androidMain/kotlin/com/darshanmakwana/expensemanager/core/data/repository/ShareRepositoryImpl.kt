@@ -3,9 +3,6 @@ package com.darshanmakwana.expensemanager.core.data.repository
 import android.app.Activity
 import android.content.Context
 import android.util.Log
-import com.google.android.play.core.ktx.launchReview
-import com.google.android.play.core.ktx.requestReview
-import com.google.android.play.core.review.ReviewManagerFactory
 import com.darshanmakwana.expensemanager.core.common.utils.openAppSettings
 import com.darshanmakwana.expensemanager.core.common.utils.openEmailOption
 import com.darshanmakwana.expensemanager.core.common.utils.openEmailToOption
@@ -15,6 +12,9 @@ import com.darshanmakwana.expensemanager.core.common.utils.openShareOption
 import com.darshanmakwana.expensemanager.core.common.utils.openWebPage
 import com.darshanmakwana.expensemanager.core.repository.FirebaseSettingsRepository
 import com.darshanmakwana.expensemanager.core.repository.ShareRepository
+import com.google.android.play.core.ktx.launchReview
+import com.google.android.play.core.ktx.requestReview
+import com.google.android.play.core.review.ReviewManagerFactory
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 

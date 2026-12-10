@@ -2,7 +2,6 @@ package com.darshanmakwana.expensemanager.feature.transaction.create
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.domain.usecase.account.GetAllAccountsUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.category.GetAllCategoryUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.recurring.CreateRecurringTransactionUseCase
@@ -49,6 +48,7 @@ import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_EXPENSE_TRANSACTION
 import com.darshanmakwana.expensemanager.feature.transaction.R
 import com.darshanmakwana.expensemanager.feature.transaction.create.receipt.ReceiptTextReader
+import com.google.common.truth.Truth.assertThat
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi

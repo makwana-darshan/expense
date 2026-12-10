@@ -1,9 +1,9 @@
 package com.darshanmakwana.expensemanager.demo
 
-import com.google.common.truth.Truth.assertThat
 import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.core.model.RecurringFrequency
 import com.darshanmakwana.expensemanager.core.model.TransactionType
+import com.google.common.truth.Truth.assertThat
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone

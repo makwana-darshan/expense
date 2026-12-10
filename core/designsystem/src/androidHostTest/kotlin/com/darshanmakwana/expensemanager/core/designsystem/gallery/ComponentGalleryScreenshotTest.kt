@@ -1,7 +1,7 @@
 package com.darshanmakwana.expensemanager.core.designsystem.gallery
 
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.darshanmakwana.expensemanager.core.designsystem.theme.ExpenseManagerTheme
+import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
