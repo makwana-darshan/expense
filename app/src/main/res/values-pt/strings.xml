@@ -1,0 +1,68 @@
+<resources>
+
+    <string name="app_name">Expense Manager</string>
+
+
+    <!-- Failure message strings -->
+
+    <string name="select">Selecionar</string>
+
+    <string name="title_home">Início</string>
+    <string name="view_all">Ver tudo</string>
+    <string name="accounts">Conta</string>
+
+    <string name="category_name">Nome da categoria</string>
+
+
+    <string name="title_graph">Gráfico</string>
+
+
+    <string name="currency">Moeda</string>
+
+    <string name="choose_color">Escolher cor</string>
+    <string name="choose_icon">Escolher ícone</string>
+
+
+    <string name="categories">Categorias</string>
+    <string name="total">Total</string>
+    <string name="transaction_summary">Resumo</string>
+    <string name="clear_all">Limpar tudo</string>
+    <string name="category_selection_message">Deve selecionar pelo menos uma categoria para continuar</string>
+    <string name="share">Partilhar</string>
+    <string name="hello">Olá!</string>
+    <string name="guest">Convidado</string>
+    <string name="balance">Saldo</string>
+
+    <string name="add_transaction">Adicionar transação</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
+    <string name="settings">Definições</string>
+    <string name="analysis">Análise</string>
+    <string name="transaction">Transação</string>
+
+    <string name="app_lock_title">Desbloquear o Expense Manager</string>
+    <string name="app_lock_description">Verifique a sua identidade para continuar</string>
+    <string name="app_lock_unlock">Desbloquear</string>
+
+    <string name="reminder_primer_title">Não esqueça nenhuma despesa</string>
+    <string name="reminder_primer_description">Receba um lembrete por dia para registrar o que gastou. Leva segundos e mantém seus orçamentos precisos.</string>
+    <string name="reminder_primer_turn_on">Ativar lembrete diário</string>
+    <string name="reminder_primer_not_now">Agora não</string>
+    <string name="reminder_primer_footnote">Você pode mudar o horário ou desativar a qualquer momento em Configurações.</string>
+    <string name="shortcut_add_expense_short">Adicionar despesa</string>
+    <string name="shortcut_add_expense_long">Adicionar nova despesa</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_net">Líquido</string>
+    <string name="widget_net_this_period">Líquido neste período</string>
+    <string name="widget_income">Receitas</string>
+    <string name="widget_expenses">Despesas</string>
+    <string name="widget_spent">Gasto</string>
+    <string name="widget_recent">Recentes</string>
+    <string name="widget_no_transactions">Sem transações</string>
+    <string name="widget_refresh">Atualizar</string>
+    <string name="widget_saved_percent">%1$s%% poupado</string>
+    <string name="widget_spent_more_than_earned">Gastou mais do que ganhou</string>
+    <string name="widget_income_spent_percent">%1$d%% das receitas gasto</string>
+    <string name="widget_amount_saved">%1$s poupado</string>
+</resources>

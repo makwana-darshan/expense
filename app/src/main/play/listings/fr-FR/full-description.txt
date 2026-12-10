@@ -1,0 +1,58 @@
+Expense Manager est un gestionnaire de dépenses et de budget gratuit et open source. Sans publicité, sans achats intégrés, sans abonnement et sans inscription : toutes les fonctionnalités sont gratuites pour tous, vos données financières restent sur votre téléphone et l'application fonctionne entièrement hors ligne.
+
+Enregistrez une dépense en quelques touches, fixez des budgets mensuels, suivez l'argent prêté ou emprunté et voyez exactement où part votre argent.
+
+<b>💰 Suivez chaque opération</b>
+• Enregistrez dépenses, revenus et virements entre comptes
+• Plusieurs comptes : espèces, banque, épargne, cartes de crédit et plus
+• Catégories, notes, dates et photos de reçus pour chaque opération
+• Scannez un ticket de caisse ou partagez une capture d'un paiement avec l'app : elle la lit sur votre téléphone et remplit les détails à vérifier
+• Opérations fréquentes en une touche et suggestions de bénéficiaires
+• Recherche et filtres par compte, catégorie, type ou date
+
+<b>🔁 Paiements récurrents et échéances à venir</b>
+• Opérations récurrentes pour le loyer, le salaire, les factures et les abonnements, ajoutées à leur date d'échéance
+• Paiements à venir sur l'écran d'accueil, avec un rappel la veille au soir
+
+<b>🤝 Personnes et dettes</b>
+• Notez l'argent prêté ou emprunté, avec date d'échéance et remboursements partiels
+• Une notification le jour de l'échéance et un message de rappel aimable à envoyer
+• Les dettes sont suivies à part et ne comptent jamais comme dépense ou revenu
+
+<b>🎯 Des budgets pour garder le cap</b>
+• Budgets mensuels pour toutes les dépenses ou pour certaines catégories
+• Voyez ce que vous avez dépensé et ce qu'il reste
+• Alertes quand vous approchez ou dépassez un budget
+
+<b>📊 Voyez où part votre argent</b>
+• Un tableau de bord d'accueil que vous pouvez réorganiser : résumé, comptes, budgets, dettes et plus
+• Graphiques par catégorie et tendances de dépenses par jour, semaine, mois ou année
+• Ce mois-ci comparé au mois dernier, avec les plus grands écarts mis en avant
+
+<b>🔔 Prenez l'habitude</b>
+• Rappel quotidien facultatif à l'heure de votre choix
+• Enregistrez votre dépense la plus fréquente directement depuis le rappel, avec Annuler
+• Widget d'écran d'accueil pour ajouter en une touche
+
+<b>🔒 Privé et sécurisé</b>
+• Vos données financières sont stockées uniquement sur votre appareil
+• Pas de compte, pas d'inscription, pas de synchronisation cloud
+• Ne lit jamais vos SMS ni votre compte bancaire
+• Verrouillage de l'app par empreinte digitale
+
+<b>💾 Sauvegarde et export</b>
+• Sauvegarde et restauration protégées par phrase secrète, par exemple sur Google Drive
+• Sauvegardes automatiques (quotidiennes, hebdomadaires ou mensuelles) dans le dossier de votre choix
+• Export en CSV ou PDF
+
+<b>🎨 Fait pour vous</b>
+• Toutes les devises, avec le format de nombres de votre choix
+• Thèmes clair et sombre
+• 16 langues, dont le français, l'anglais, l'espagnol, l'allemand, l'italien et le portugais
+
+<b>✨ Gratuit, sans pub et open source</b>
+• 100 % gratuit : sans publicité, sans achats intégrés, sans abonnement, sans fonctionnalités bloquées
+• Open source sous licence Apache 2.0, chacun peut vérifier son fonctionnement : github.com/makwana-darshan/expensemanager
+• Activement maintenu, avec des nouveautés à chaque version
+
+Commencez aujourd'hui et prenez de meilleures habitudes avec votre argent, une dépense à la fois.

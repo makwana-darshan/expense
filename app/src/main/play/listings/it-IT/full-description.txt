@@ -1,0 +1,58 @@
+Expense Manager è un gestore di spese e budget gratuito e open source. Niente pubblicità, niente acquisti in-app, niente abbonamento e nessuna registrazione: tutte le funzioni sono gratuite per tutti, i tuoi dati finanziari restano sul telefono e l'app funziona completamente offline.
+
+Registra una spesa in pochi tocchi, imposta budget mensili, tieni traccia dei soldi prestati o ricevuti in prestito e scopri esattamente dove vanno i tuoi soldi.
+
+<b>💰 Tieni traccia di ogni movimento</b>
+• Registra spese, entrate e trasferimenti tra conti
+• Più conti: contanti, banca, risparmi, carte di credito e altro
+• Categorie, note, date e foto delle ricevute per ogni movimento
+• Scansiona uno scontrino o condividi con l'app lo screenshot di un pagamento: lo legge sul telefono e compila i dettagli da controllare
+• Movimenti frequenti con un tocco e suggerimenti dei beneficiari
+• Cerca e filtra per conto, categoria, tipo o data
+
+<b>🔁 Pagamenti ricorrenti e scadenze in arrivo</b>
+• Movimenti ricorrenti per affitto, stipendio, bollette e abbonamenti, aggiunti alla loro scadenza
+• Pagamenti in arrivo nella schermata Home, con un avviso la sera prima
+
+<b>🤝 Persone e debiti</b>
+• Registra i soldi prestati o ricevuti in prestito, con scadenza e rimborsi parziali
+• Una notifica il giorno della scadenza e un messaggio di promemoria gentile da inviare
+• I debiti sono separati e non contano mai come spese o entrate
+
+<b>🎯 Budget che ti tengono in carreggiata</b>
+• Budget mensili per tutte le spese o per categorie specifiche
+• Vedi quanto hai speso e quanto ti resta
+• Avvisi quando sei vicino o oltre un budget
+
+<b>📊 Scopri dove vanno i tuoi soldi</b>
+• Una dashboard Home che puoi riordinare: riepilogo, conti, budget, debiti e altro
+• Grafici per categoria e andamento delle spese per giorno, settimana, mese o anno
+• Questo mese rispetto al mese scorso, con le variazioni maggiori in evidenza
+
+<b>🔔 Crea l'abitudine</b>
+• Promemoria giornaliero facoltativo all'ora che preferisci
+• Registra la spesa più frequente direttamente dal promemoria, con Annulla
+• Widget per la schermata Home con aggiunta in un tocco
+
+<b>🔒 Privato e sicuro</b>
+• I tuoi dati finanziari sono salvati solo sul tuo dispositivo
+• Nessun account, nessuna registrazione, nessuna sincronizzazione cloud
+• Non legge mai i tuoi SMS né il tuo conto bancario
+• Blocco dell'app con impronta digitale
+
+<b>💾 Backup ed esportazione</b>
+• Backup e ripristino protetti da passphrase, ad esempio su Google Drive
+• Backup automatici (giornalieri, settimanali o mensili) in una cartella a tua scelta
+• Esportazione in CSV o PDF
+
+<b>🎨 Fatto per te</b>
+• Qualsiasi valuta, con il formato numerico che preferisci
+• Tema chiaro e scuro
+• 16 lingue, tra cui italiano, inglese, spagnolo, francese, tedesco e portoghese
+
+<b>✨ Gratis, senza pubblicità e open source</b>
+• 100% gratis: niente pubblicità, niente acquisti in-app, niente abbonamento, nessuna funzione bloccata
+• Open source con licenza Apache 2.0, chiunque può verificare come funziona: github.com/makwana-darshan/expensemanager
+• Sviluppo attivo, con novità a ogni versione
+
+Inizia oggi e costruisci abitudini migliori con i tuoi soldi, una spesa alla volta.

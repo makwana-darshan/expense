@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Analysis</string>
+    <string name="average_and_projected">Average &amp; Projected</string>
+    <string name="day">Day</string>
+    <string name="week">Week</string>
+    <string name="month">Month</string>
+    <string name="no_chart_available">No data is available for analysis</string>
+    <string name="insights_title">Highlights</string>
+    <string name="where_money_goes">Where your money goes</string>
+    <string name="spending_by_weekday">Spending by weekday</string>
+    <string name="biggest_expenses">Biggest expenses</string>
+    <string name="highlight_top_category">Top category</string>
+    <string name="highlight_busiest_day">Busiest day</string>
+    <string name="highlight_savings">Savings</string>
+    <string name="highlight_saved_value">Kept from your income</string>
+    <string name="highlight_overspent_value">Spent more than you earned</string>
+    <string name="highlight_of_spending">of spending</string>
+    <string name="highlight_of_income">of income</string>
+    <string name="compare_title_day">Vs yesterday</string>
+    <string name="compare_title_week">Vs last week</string>
+    <string name="compare_title_month">Vs last month</string>
+    <string name="compare_title_year">Vs last year</string>
+    <string name="compare_title_custom">Vs previous period</string>
+    <string name="compare_was">was %1$s</string>
+    <string name="compare_new">New</string>
+    <string name="compare_same">Same</string>
+    <string name="compare_biggest_changes">Biggest changes</string>
+    <string name="compare_category_detail">%1$s vs %2$s</string>
+</resources>

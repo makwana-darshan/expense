@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_lock_set_pin">Set 4-digit PIN</string>
+    <string name="app_lock_change_pin">Change PIN</string>
+    <string name="app_lock_biometric">Unlock with fingerprint</string>
+    <string name="app_lock_biometric_message">Use biometrics alongside your 4-digit PIN</string>
+    <string name="app_lock_pin_enter_current">Enter current PIN</string>
+    <string name="app_lock_pin_enter_new">Create 4-digit PIN</string>
+    <string name="app_lock_pin_confirm_new">Confirm 4-digit PIN</string>
+    <string name="app_lock_pin_enter_to_disable">Enter PIN to turn off App Lock</string>
+    <string name="app_lock_pin_mismatch">PINs don\'t match. Try again.</string>
+    <string name="app_lock_pin_incorrect">Incorrect PIN. Try again.</string>
+    <string name="app_lock_pin_set">4-digit PIN enabled</string>
+    <string name="app_lock_pin_changed">PIN updated</string>
+    <string name="app_lock_disabled">App Lock turned off</string>
+    <string name="app_lock_pin_save_failed">Couldn\'t save PIN. Please try again.</string>
+    <string name="a11y_pin_backspace">Backspace</string>
+</resources>

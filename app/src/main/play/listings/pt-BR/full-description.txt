@@ -1,0 +1,58 @@
+Expense Manager é um controle de gastos e orçamento gratuito e de código aberto. Sem anúncios, sem compras no app, sem assinatura e sem cadastro: todos os recursos são grátis para todos, seus dados financeiros ficam no seu celular e o app funciona totalmente offline.
+
+Registre um gasto em poucos toques, defina orçamentos mensais, acompanhe o dinheiro que você emprestou ou pegou emprestado e veja exatamente para onde vai o seu dinheiro.
+
+<b>💰 Controle cada lançamento</b>
+• Registre despesas, receitas e transferências entre contas
+• Várias contas: dinheiro, banco, poupança, cartões de crédito e mais
+• Categorias, notas, datas e fotos do comprovante em cada lançamento
+• Escaneie um cupom fiscal ou compartilhe com o app a captura de tela de um pagamento: ele lê no seu celular e preenche os dados para você conferir
+• Lançamentos frequentes com um toque e sugestões de favorecidos
+• Busque e filtre por conta, categoria, tipo ou data
+
+<b>🔁 Pagamentos recorrentes e contas a vencer</b>
+• Lançamentos recorrentes para aluguel, salário, contas e assinaturas, adicionados na data de vencimento
+• Próximos pagamentos na tela inicial, com um aviso na noite anterior
+
+<b>🤝 Pessoas e dívidas</b>
+• Anote o dinheiro que você emprestou ou pegou emprestado, com vencimento e pagamentos parciais
+• Uma notificação no dia do vencimento e uma mensagem gentil de lembrete para enviar
+• As dívidas ficam separadas e nunca contam como despesa ou receita
+
+<b>🎯 Orçamentos que mantêm você no rumo</b>
+• Orçamentos mensais para todos os gastos ou para categorias específicas
+• Veja quanto já gastou e quanto ainda resta
+• Alertas quando estiver perto ou acima de um orçamento
+
+<b>📊 Veja para onde vai o seu dinheiro</b>
+• Um painel inicial que você pode reorganizar: resumo, contas, orçamentos, dívidas e mais
+• Gráficos por categoria e tendências de gastos por dia, semana, mês ou ano
+• Este mês comparado ao anterior, com as maiores mudanças em destaque
+
+<b>🔔 Crie o hábito</b>
+• Lembrete diário opcional no horário que você escolher
+• Registre seu gasto mais frequente direto do lembrete, com Desfazer
+• Widget na tela inicial para adicionar com um toque
+
+<b>🔒 Privado e seguro</b>
+• Seus dados financeiros ficam armazenados só no seu aparelho
+• Sem conta, sem cadastro, sem sincronização na nuvem
+• Nunca lê seus SMS nem sua conta bancária
+• Bloqueio do app com impressão digital
+
+<b>💾 Backup e exportação</b>
+• Backup e restauração protegidos por senha, por exemplo no Google Drive
+• Backups automáticos (diários, semanais ou mensais) em uma pasta que você escolher
+• Exportação para CSV ou PDF
+
+<b>🎨 Feito para você</b>
+• Qualquer moeda, com o formato de números que preferir
+• Temas claro e escuro
+• 16 idiomas, entre eles português, inglês, espanhol, francês, alemão e italiano
+
+<b>✨ Grátis, sem anúncios e de código aberto</b>
+• 100% grátis: sem anúncios, sem compras no app, sem assinatura, sem recursos bloqueados
+• Código aberto sob a licença Apache 2.0, qualquer pessoa pode verificar como funciona: github.com/makwana-darshan/expensemanager
+• Mantido ativamente, com novidades a cada versão
+
+Comece hoje e crie hábitos melhores com o seu dinheiro, um gasto de cada vez.

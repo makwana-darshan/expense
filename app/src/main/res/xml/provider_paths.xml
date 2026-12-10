@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Exports written without a picked document (BaseExportStrategy.EXPORT_DIRECTORY).
+         Previously the whole external storage root was shared. -->
+    <cache-path
+        name="exports"
+        path="exports/" />
+    <!-- Matches ImageStorageRepositoryImpl.CAPTURE_DIR (context.cacheDir/captured_images), the
+         temp destination handed to the camera app for a full-resolution capture. -->
+    <cache-path
+        name="captured_images"
+        path="captured_images/" />
+    <!-- AutoBackupRepositoryImpl.SHARE_DIRECTORY: the copy of a backup being shared. -->
+    <cache-path
+        name="shared_backups"
+        path="shared_backups/" />
+</paths>

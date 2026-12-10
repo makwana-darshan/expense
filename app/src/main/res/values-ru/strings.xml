@@ -1,0 +1,68 @@
+<resources>
+
+    <string name="app_name">Expense Manager</string>
+
+
+    <!-- Failure message strings -->
+
+    <string name="select">Выбрать</string>
+
+    <string name="title_home">Главная</string>
+    <string name="view_all">Смотреть все</string>
+    <string name="accounts">Счёт</string>
+
+    <string name="category_name">Название категории</string>
+
+
+    <string name="title_graph">График</string>
+
+
+    <string name="currency">Валюта</string>
+
+    <string name="choose_color">Выбрать цвет</string>
+    <string name="choose_icon">Выбрать значок</string>
+
+
+    <string name="categories">Категории</string>
+    <string name="total">Итого</string>
+    <string name="transaction_summary">Сводка</string>
+    <string name="clear_all">Очистить всё</string>
+    <string name="category_selection_message">Нужно выбрать хотя бы одну категорию, чтобы продолжить</string>
+    <string name="share">Поделиться</string>
+    <string name="hello">Привет!</string>
+    <string name="guest">Гость</string>
+    <string name="balance">Баланс</string>
+
+    <string name="add_transaction">Добавить операцию</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+    <string name="settings">Настройки</string>
+    <string name="analysis">Анализ</string>
+    <string name="transaction">Операция</string>
+
+    <string name="app_lock_title">Разблокировать Expense Manager</string>
+    <string name="app_lock_description">Подтвердите личность, чтобы продолжить</string>
+    <string name="app_lock_unlock">Разблокировать</string>
+
+    <string name="reminder_primer_title">Не пропускайте ни одного расхода</string>
+    <string name="reminder_primer_description">Получайте одно напоминание в день, чтобы записать траты. Это занимает пару секунд и помогает держать бюджет точным.</string>
+    <string name="reminder_primer_turn_on">Включить ежедневное напоминание</string>
+    <string name="reminder_primer_not_now">Не сейчас</string>
+    <string name="reminder_primer_footnote">Время можно изменить или отключить напоминание в любой момент в настройках.</string>
+    <string name="shortcut_add_expense_short">Добавить расход</string>
+    <string name="shortcut_add_expense_long">Добавить новый расход</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_net">Итого</string>
+    <string name="widget_net_this_period">Итого за период</string>
+    <string name="widget_income">Доходы</string>
+    <string name="widget_expenses">Расходы</string>
+    <string name="widget_spent">Потрачено</string>
+    <string name="widget_recent">Недавние</string>
+    <string name="widget_no_transactions">Нет операций</string>
+    <string name="widget_refresh">Обновить</string>
+    <string name="widget_saved_percent">Сэкономлено %1$s%%</string>
+    <string name="widget_spent_more_than_earned">Расходы превысили доходы</string>
+    <string name="widget_income_spent_percent">Потрачено %1$d%% дохода</string>
+    <string name="widget_amount_saved">Сэкономлено %1$s</string>
+</resources>

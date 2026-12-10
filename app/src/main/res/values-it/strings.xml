@@ -1,0 +1,68 @@
+<resources>
+
+    <string name="app_name">Expense Manager</string>
+
+
+    <!-- Failure message strings -->
+
+    <string name="select">Seleziona</string>
+
+    <string name="title_home">Home</string>
+    <string name="view_all">Vedi tutto</string>
+    <string name="accounts">Conto</string>
+
+    <string name="category_name">Nome categoria</string>
+
+
+    <string name="title_graph">Grafico</string>
+
+
+    <string name="currency">Valuta</string>
+
+    <string name="choose_color">Scegli colore</string>
+    <string name="choose_icon">Scegli icona</string>
+
+
+    <string name="categories">Categorie</string>
+    <string name="total">Totale</string>
+    <string name="transaction_summary">Riepilogo</string>
+    <string name="clear_all">Cancella tutto</string>
+    <string name="category_selection_message">Seleziona almeno una categoria per continuare</string>
+    <string name="share">Condividi</string>
+    <string name="hello">Ciao!</string>
+    <string name="guest">Ospite</string>
+    <string name="balance">Saldo</string>
+
+    <string name="add_transaction">Aggiungi transazione</string>
+    <string name="cancel">Annulla</string>
+    <string name="ok">OK</string>
+    <string name="settings">Impostazioni</string>
+    <string name="analysis">Analisi</string>
+    <string name="transaction">Transazione</string>
+
+    <string name="app_lock_title">Sblocca Expense Manager</string>
+    <string name="app_lock_description">Verifica la tua identità per continuare</string>
+    <string name="app_lock_unlock">Sblocca</string>
+
+    <string name="reminder_primer_title">Non dimenticare nessuna spesa</string>
+    <string name="reminder_primer_description">Ricevi un promemoria al giorno per registrare quanto hai speso. Bastano pochi secondi e i tuoi budget restano precisi.</string>
+    <string name="reminder_primer_turn_on">Attiva promemoria giornaliero</string>
+    <string name="reminder_primer_not_now">Non ora</string>
+    <string name="reminder_primer_footnote">Puoi cambiare l\'orario o disattivarlo in qualsiasi momento nelle Impostazioni.</string>
+    <string name="shortcut_add_expense_short">Aggiungi spesa</string>
+    <string name="shortcut_add_expense_long">Aggiungi una nuova spesa</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_net">Netto</string>
+    <string name="widget_net_this_period">Netto del periodo</string>
+    <string name="widget_income">Entrate</string>
+    <string name="widget_expenses">Spese</string>
+    <string name="widget_spent">Speso</string>
+    <string name="widget_recent">Recenti</string>
+    <string name="widget_no_transactions">Nessuna transazione</string>
+    <string name="widget_refresh">Aggiorna</string>
+    <string name="widget_saved_percent">%1$s%% risparmiato</string>
+    <string name="widget_spent_more_than_earned">Speso più di quanto guadagnato</string>
+    <string name="widget_income_spent_percent">%1$d%% delle entrate speso</string>
+    <string name="widget_amount_saved">%1$s risparmiati</string>
+</resources>

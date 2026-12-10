@@ -1,0 +1,68 @@
+<resources>
+
+    <string name="app_name">Expense Manager</string>
+
+
+    <!-- Failure message strings -->
+
+    <string name="select">चुनें</string>
+
+    <string name="title_home">होम</string>
+    <string name="view_all">सभी देखें</string>
+    <string name="accounts">खाता</string>
+
+    <string name="category_name">श्रेणी का नाम</string>
+
+
+    <string name="title_graph">ग्राफ</string>
+
+
+    <string name="currency">मुद्रा</string>
+
+    <string name="choose_color">रंग चुनें</string>
+    <string name="choose_icon">आइकन चुनें</string>
+
+
+    <string name="categories">श्रेणियां</string>
+    <string name="total">कुल</string>
+    <string name="transaction_summary">सारांश</string>
+    <string name="clear_all">सभी साफ़ करें</string>
+    <string name="category_selection_message">आगे बढ़ने के लिए कम से कम एक श्रेणी चुनना ज़रूरी है</string>
+    <string name="share">शेयर करें</string>
+    <string name="hello">नमस्ते!</string>
+    <string name="guest">गेस्ट</string>
+    <string name="balance">शेष राशि</string>
+
+    <string name="add_transaction">लेन-देन जोड़ें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="ok">OK</string>
+    <string name="settings">सेटिंग्स</string>
+    <string name="analysis">विश्लेषण</string>
+    <string name="transaction">लेन-देन</string>
+
+    <string name="app_lock_title">Expense Manager अनलॉक करें</string>
+    <string name="app_lock_description">जारी रखने के लिए अपनी पहचान सत्यापित करें</string>
+    <string name="app_lock_unlock">अनलॉक करें</string>
+
+    <string name="reminder_primer_title">कोई भी खर्च न भूलें</string>
+    <string name="reminder_primer_description">अपने खर्च दर्ज करने के लिए रोज़ एक हल्का रिमाइंडर पाएँ। इसमें कुछ ही सेकंड लगते हैं और आपका बजट सटीक रहता है।</string>
+    <string name="reminder_primer_turn_on">दैनिक रिमाइंडर चालू करें</string>
+    <string name="reminder_primer_not_now">अभी नहीं</string>
+    <string name="reminder_primer_footnote">आप सेटिंग्स में कभी भी समय बदल सकते हैं या इसे बंद कर सकते हैं।</string>
+    <string name="shortcut_add_expense_short">खर्च जोड़ें</string>
+    <string name="shortcut_add_expense_long">नया खर्च जोड़ें</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_net">शुद्ध</string>
+    <string name="widget_net_this_period">इस अवधि में शुद्ध</string>
+    <string name="widget_income">आय</string>
+    <string name="widget_expenses">खर्च</string>
+    <string name="widget_spent">खर्च किया</string>
+    <string name="widget_recent">हाल के</string>
+    <string name="widget_no_transactions">कोई लेन-देन नहीं</string>
+    <string name="widget_refresh">रीफ़्रेश करें</string>
+    <string name="widget_saved_percent">%1$s%% बचत</string>
+    <string name="widget_spent_more_than_earned">कमाई से ज़्यादा खर्च</string>
+    <string name="widget_income_spent_percent">आय का %1$d%% खर्च</string>
+    <string name="widget_amount_saved">%1$s की बचत</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Analiz</string>
+    <string name="average_and_projected">Ortalama ve Tahmini</string>
+    <string name="day">Gün</string>
+    <string name="week">Hafta</string>
+    <string name="month">Ay</string>
+    <string name="no_chart_available">Analiz için veri bulunmuyor</string>
+    <string name="insights_title">Öne çıkanlar</string>
+    <string name="where_money_goes">Paran nereye gidiyor</string>
+    <string name="spending_by_weekday">Haftanın günlerine göre harcama</string>
+    <string name="biggest_expenses">En büyük harcamalar</string>
+    <string name="highlight_top_category">En çok harcanan kategori</string>
+    <string name="highlight_busiest_day">En çok harcama yapılan gün</string>
+    <string name="highlight_savings">Birikim</string>
+    <string name="highlight_saved_value">Gelirden ayrılan</string>
+    <string name="highlight_overspent_value">Kazançtan fazla harcandı</string>
+    <string name="highlight_of_spending">harcamanın</string>
+    <string name="highlight_of_income">gelirin</string>
+    <string name="compare_title_day">Düne göre</string>
+    <string name="compare_title_week">Geçen haftaya göre</string>
+    <string name="compare_title_month">Geçen aya göre</string>
+    <string name="compare_title_year">Geçen yıla göre</string>
+    <string name="compare_title_custom">Önceki döneme göre</string>
+    <string name="compare_was">önce %1$s</string>
+    <string name="compare_new">Yeni</string>
+    <string name="compare_same">Aynı</string>
+    <string name="compare_biggest_changes">En büyük değişimler</string>
+    <string name="compare_category_detail">%1$s / %2$s</string>
+</resources>

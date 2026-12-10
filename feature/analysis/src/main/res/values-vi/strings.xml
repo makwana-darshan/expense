@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Phân tích</string>
+    <string name="average_and_projected">Trung bình &amp; Dự kiến</string>
+    <string name="day">Ngày</string>
+    <string name="week">Tuần</string>
+    <string name="month">Tháng</string>
+    <string name="no_chart_available">Không có dữ liệu để phân tích</string>
+    <string name="insights_title">Điểm nổi bật</string>
+    <string name="where_money_goes">Tiền của bạn đi đâu</string>
+    <string name="spending_by_weekday">Chi tiêu theo ngày trong tuần</string>
+    <string name="biggest_expenses">Khoản chi lớn nhất</string>
+    <string name="highlight_top_category">Danh mục hàng đầu</string>
+    <string name="highlight_busiest_day">Ngày chi tiêu nhiều nhất</string>
+    <string name="highlight_savings">Tiết kiệm</string>
+    <string name="highlight_saved_value">Giữ lại từ thu nhập</string>
+    <string name="highlight_overspent_value">Chi nhiều hơn thu</string>
+    <string name="highlight_of_spending">chi tiêu</string>
+    <string name="highlight_of_income">thu nhập</string>
+    <string name="compare_title_day">So với hôm qua</string>
+    <string name="compare_title_week">So với tuần trước</string>
+    <string name="compare_title_month">So với tháng trước</string>
+    <string name="compare_title_year">So với năm trước</string>
+    <string name="compare_title_custom">So với kỳ trước</string>
+    <string name="compare_was">trước %1$s</string>
+    <string name="compare_new">Mới</string>
+    <string name="compare_same">Không đổi</string>
+    <string name="compare_biggest_changes">Thay đổi lớn nhất</string>
+    <string name="compare_category_detail">%1$s so với %2$s</string>
+</resources>

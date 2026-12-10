@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "583511442200",
+    "project_id": "expense-mgr-20261209-ahir",
+    "storage_bucket": "expense-mgr-20261209-ahir.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583511442200:android:7da9ad6496b3d79a92546d",
+        "android_client_info": {
+          "package_name": "com.darshanmakwana.expensemanager"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "583511442200-p16ualptamhipd1qgkd7elfkutoar6vg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOchGDM0xvywf5X88YfM3OI7dZpS79XSU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "583511442200-p16ualptamhipd1qgkd7elfkutoar6vg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583511442200:android:97f6418b092f447792546d",
+        "android_client_info": {
+          "package_name": "com.darshanmakwana.expensemanager.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "583511442200-cbvtgedkgr4uo143tjtih8742lggbcmt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.darshanmakwana.expensemanager.debug",
+            "certificate_hash": "876672a799813cb21418d8a0f1a7a71f291cd8a8"
+          }
+        },
+        {
+          "client_id": "583511442200-p16ualptamhipd1qgkd7elfkutoar6vg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOchGDM0xvywf5X88YfM3OI7dZpS79XSU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "583511442200-p16ualptamhipd1qgkd7elfkutoar6vg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

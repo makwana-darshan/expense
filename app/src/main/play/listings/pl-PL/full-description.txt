@@ -1,0 +1,58 @@
+Expense Manager to darmowy budżet domowy i menedżer wydatków o otwartym kodzie źródłowym. Bez reklam, bez zakupów w aplikacji, bez subskrypcji i bez rejestracji: wszystkie funkcje są darmowe dla wszystkich, Twoje dane finansowe zostają w telefonie, a aplikacja działa w pełni offline.
+
+Dodaj wydatek kilkoma dotknięciami, ustal miesięczne budżety, pilnuj pieniędzy pożyczonych komuś lub od kogoś i zobacz, na co dokładnie wydajesz pieniądze.
+
+<b>💰 Każda transakcja pod kontrolą</b>
+• Zapisuj wydatki, przychody i przelewy między kontami
+• Wiele kont: gotówka, bank, oszczędności, karty kredytowe i inne
+• Kategorie, notatki, daty i zdjęcia paragonów przy każdym wpisie
+• Zeskanuj paragon albo udostępnij aplikacji zrzut ekranu płatności: odczyta go na telefonie i uzupełni dane do sprawdzenia
+• Częste wpisy jednym dotknięciem i podpowiedzi odbiorców
+• Wyszukiwanie i filtry według konta, kategorii, typu lub daty
+
+<b>🔁 Płatności cykliczne i nadchodzące rachunki</b>
+• Transakcje cykliczne dla czynszu, pensji, rachunków i subskrypcji, dodawane w dniu płatności
+• Nadchodzące płatności na ekranie głównym, z przypomnieniem wieczór wcześniej
+
+<b>🤝 Osoby i długi</b>
+• Zapisuj pieniądze pożyczone komuś lub od kogoś, z terminem zwrotu i częściowymi spłatami
+• Powiadomienie w dniu terminu i uprzejma wiadomość z przypomnieniem do wysłania
+• Długi są prowadzone osobno i nigdy nie liczą się jako wydatek ani przychód
+
+<b>🎯 Budżety, które trzymają kurs</b>
+• Miesięczne budżety na wszystkie wydatki lub wybrane kategorie
+• Zobacz, ile wydałeś i ile zostało
+• Alerty, gdy zbliżasz się do limitu lub go przekraczasz
+
+<b>📊 Zobacz, na co idą pieniądze</b>
+• Ekran główny, który możesz dowolnie ułożyć: podsumowanie, konta, budżety, długi i więcej
+• Wykresy kategorii i trendy wydatków według dnia, tygodnia, miesiąca lub roku
+• Ten miesiąc w porównaniu z poprzednim, z wyróżnionymi największymi zmianami
+
+<b>🔔 Zbuduj nawyk</b>
+• Opcjonalne codzienne przypomnienie o wybranej godzinie
+• Dodaj najczęstszy wydatek prosto z przypomnienia, z opcją Cofnij
+• Widżet na ekran główny z dodawaniem jednym dotknięciem
+
+<b>🔒 Prywatnie i bezpiecznie</b>
+• Twoje dane finansowe są przechowywane tylko na Twoim urządzeniu
+• Bez konta, bez rejestracji, bez synchronizacji w chmurze
+• Nigdy nie czyta Twoich SMS-ów ani konta bankowego
+• Blokada aplikacji odciskiem palca
+
+<b>💾 Kopia zapasowa i eksport</b>
+• Kopia zapasowa i przywracanie chronione hasłem, np. na Dysku Google
+• Automatyczne kopie (codziennie, co tydzień lub co miesiąc) do wybranego folderu
+• Eksport do CSV lub PDF
+
+<b>🎨 Dla Ciebie</b>
+• Dowolna waluta i preferowany format liczb
+• Jasny i ciemny motyw
+• 16 języków, w tym polski, angielski, niemiecki, rosyjski, francuski i hiszpański
+
+<b>✨ Darmowa, bez reklam i open source</b>
+• W 100% darmowa: bez reklam, bez zakupów w aplikacji, bez subskrypcji, bez zablokowanych funkcji
+• Otwarty kod źródłowy na licencji Apache 2.0, każdy może sprawdzić, jak działa: github.com/makwana-darshan/expensemanager
+• Aktywnie rozwijana, z nowościami w każdej wersji
+
+Zacznij już dziś i buduj lepsze nawyki finansowe, wydatek po wydatku.

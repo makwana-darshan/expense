@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="repository">
+    <output-path>$PROJECT_DIR$/core/repository/build/libs</output-path>
+    <root id="archive" name="repository.jar">
+      <element id="module-output" name="expensemanager.core.repository.androidMain" />
+    </root>
+  </artifact>
+</component>

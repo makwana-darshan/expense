@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Análisis</string>
+    <string name="average_and_projected">Promedio y proyección</string>
+    <string name="day">Día</string>
+    <string name="week">Semana</string>
+    <string name="month">Mes</string>
+    <string name="no_chart_available">No hay datos disponibles para el análisis</string>
+    <string name="insights_title">Destacados</string>
+    <string name="where_money_goes">A dónde va tu dinero</string>
+    <string name="spending_by_weekday">Gasto por día de la semana</string>
+    <string name="biggest_expenses">Mayores gastos</string>
+    <string name="highlight_top_category">Categoría principal</string>
+    <string name="highlight_busiest_day">Día de más gasto</string>
+    <string name="highlight_savings">Ahorro</string>
+    <string name="highlight_saved_value">Guardado de tus ingresos</string>
+    <string name="highlight_overspent_value">Gastaste más de lo que ganaste</string>
+    <string name="highlight_of_spending">del gasto</string>
+    <string name="highlight_of_income">de los ingresos</string>
+    <string name="compare_title_day">Vs. ayer</string>
+    <string name="compare_title_week">Vs. semana pasada</string>
+    <string name="compare_title_month">Vs. mes pasado</string>
+    <string name="compare_title_year">Vs. año pasado</string>
+    <string name="compare_title_custom">Vs. periodo anterior</string>
+    <string name="compare_was">antes %1$s</string>
+    <string name="compare_new">Nuevo</string>
+    <string name="compare_same">Igual</string>
+    <string name="compare_biggest_changes">Mayores cambios</string>
+    <string name="compare_category_detail">%1$s vs. %2$s</string>
+</resources>

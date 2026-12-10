@@ -1,0 +1,23 @@
+{
+  "auth": {
+    "providers": {
+      "anonymous": false,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Expense Manager",
+        "supportEmail": "ahirdarshan6113@gmail.com",
+        "authorizedRedirectUris": [
+          "https://expense-mgr-20261209-ahir.firebaseapp.com/__/auth/handler",
+          "http://localhost"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "edition": "enterprise",
+    "database": "expense-sync",
+    "location": "asia-south1"
+  }
+}

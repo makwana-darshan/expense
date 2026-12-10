@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="cloud_sync_web_client_id" translatable="false">583511442200-p16ualptamhipd1qgkd7elfkutoar6vg.apps.googleusercontent.com</string>
+    <string name="cloud_sync_title">Cloud sync</string>
+    <string name="cloud_sync_subtitle_off">Back up and sync across devices</string>
+    <string name="cloud_sync_subtitle_active">Synced · %1$s</string>
+    <string name="cloud_sync_subtitle_syncing">Syncing your data…</string>
+    <string name="cloud_sync_subtitle_pending">%1$d pending changes</string>
+    <string name="cloud_sync_subtitle_error">Sync needs attention</string>
+
+    <string name="cloud_sync_backup_card_title">Multi-device cloud sync</string>
+    <string name="cloud_sync_backup_card_subtitle">Sync transactions, accounts, budgets &amp; debts in real time across devices</string>
+
+    <string name="cloud_sync_signed_out_title">Sync across your devices</string>
+    <string name="cloud_sync_signed_out_message">Sign in with Google or email to back up your data securely and access the same ledger on multiple phones in real time.</string>
+    <string name="cloud_sync_continue_google">Continue with Google</string>
+    <string name="cloud_sync_sign_in_email">Sign in with Email</string>
+    <string name="cloud_sync_create_account">Create account with Email</string>
+
+    <string name="cloud_sync_status_realtime">Real-time sync active</string>
+    <string name="cloud_sync_status_syncing">Syncing now…</string>
+    <string name="cloud_sync_status_idle">Cloud sync enabled</string>
+    <string name="cloud_sync_status_manual">Auto sync is off</string>
+    <string name="cloud_sync_status_error">Sync paused — check connection</string>
+
+    <string name="cloud_sync_last_synced">Last synced %1$s</string>
+    <string name="cloud_sync_never_synced">Ready to sync</string>
+    <string name="cloud_sync_pending_changes">%1$d changes waiting to upload</string>
+    <string name="cloud_sync_sync_now">Sync now</string>
+    <string name="cloud_sync_sync_completed">All devices are up to date</string>
+    <string name="cloud_sync_sync_failed">Could not sync right now. Changes stay saved locally.</string>
+
+    <string name="cloud_sync_account_section">Account</string>
+    <string name="cloud_sync_signed_in_as">Signed in</string>
+    <string name="cloud_sync_sign_out">Sign out</string>
+    <string name="cloud_sync_sign_out_title">Sign out of cloud sync?</string>
+    <string name="cloud_sync_sign_out_message">Your data will stay on this device, but new changes will no longer sync to the cloud until you sign in again.</string>
+    <string name="cloud_sync_signed_out_toast">Signed out of cloud sync</string>
+
+    <string name="cloud_sync_email_sheet_sign_in">Sign in with Email</string>
+    <string name="cloud_sync_email_sheet_sign_up">Create Sync Account</string>
+    <string name="cloud_sync_email_label">Email address</string>
+    <string name="cloud_sync_password_label">Password</string>
+    <string name="cloud_sync_password_hint">At least 6 characters</string>
+    <string name="cloud_sync_email_submit_sign_in">Sign in</string>
+    <string name="cloud_sync_email_submit_sign_up">Create account</string>
+    <string name="cloud_sync_switch_to_sign_up">New here? Create an account</string>
+    <string name="cloud_sync_switch_to_sign_in">Already have an account? Sign in</string>
+    <string name="cloud_sync_show_password">Show password</string>
+    <string name="cloud_sync_hide_password">Hide password</string>
+
+    <string name="cloud_sync_no_google_account">No Google account found on this device. Try Email &amp; Password instead.</string>
+    <string name="cloud_sync_google_failed">Google Sign-In could not complete. Try again or use Email.</string>
+
+    <string name="cloud_sync_options_section">Sync options</string>
+    <string name="cloud_sync_auto_sync_title">Auto sync</string>
+    <string name="cloud_sync_auto_sync_subtitle">Automatically sync when you open the app and keep changes updated in real time</string>
+
+    <string name="cloud_sync_info_title">How multi-device sync works</string>
+    <string name="cloud_sync_info_message">Transactions, accounts, recurring rules, budgets, and debts sync automatically when you open the app. Offline edits are saved locally and uploaded as soon as you reconnect.</string>
+</resources>

@@ -1,0 +1,58 @@
+Expense Manager ist ein kostenloses Open-Source-Haushaltsbuch für Ausgaben und Budgets. Keine Werbung, keine In-App-Käufe, kein Abo und keine Anmeldung: Alle Funktionen sind für alle kostenlos, deine Finanzdaten bleiben auf deinem Handy, und die App funktioniert komplett offline.
+
+Erfasse eine Ausgabe mit wenigen Tipps, lege Monatsbudgets fest, behalte verliehenes oder geliehenes Geld im Blick und sieh genau, wohin dein Geld fließt.
+
+<b>💰 Jede Buchung im Blick</b>
+• Ausgaben, Einnahmen und Umbuchungen zwischen Konten erfassen
+• Mehrere Konten: Bargeld, Bank, Sparkonto, Kreditkarten und mehr
+• Kategorien, Notizen, Datum und Belegfotos zu jedem Eintrag
+• Kassenbon scannen oder einen Zahlungs-Screenshot an die App teilen: Sie liest ihn auf deinem Handy und füllt die Details zum Prüfen aus
+• Häufige Einträge mit einem Tipp und Vorschläge für Empfänger
+• Suchen und filtern nach Konto, Kategorie, Typ oder Datum
+
+<b>🔁 Daueraufträge & anstehende Zahlungen</b>
+• Wiederkehrende Buchungen für Miete, Gehalt, Rechnungen und Abos, eingetragen am Fälligkeitstag
+• Anstehende Zahlungen auf dem Startbildschirm, mit Hinweis am Vorabend
+
+<b>🤝 Personen & Schulden</b>
+• Verliehenes oder geliehenes Geld erfassen, mit Fälligkeitsdatum und Teilrückzahlungen
+• Benachrichtigung am Fälligkeitstag und eine freundliche Erinnerungsnachricht zum Versenden
+• Schulden werden getrennt geführt und zählen nie als Ausgabe oder Einnahme
+
+<b>🎯 Budgets, die dich auf Kurs halten</b>
+• Monatsbudgets für alle Ausgaben oder einzelne Kategorien
+• Sieh, was du ausgegeben hast und was noch übrig ist
+• Hinweise, wenn du ein Budget fast erreichst oder überschreitest
+
+<b>📊 Sieh, wohin dein Geld fließt</b>
+• Ein Start-Dashboard, das du selbst anordnest: Übersicht, Konten, Budgets, Schulden und mehr
+• Kategorie-Diagramme und Ausgabentrends nach Tag, Woche, Monat oder Jahr
+• Dieser Monat vs. letzter Monat, mit den größten Veränderungen hervorgehoben
+
+<b>🔔 Bleib dran</b>
+• Optionale tägliche Erinnerung zu deiner Wunschzeit
+• Deine häufigste Ausgabe direkt aus der Erinnerung erfassen, mit Rückgängig
+• Widget für den Startbildschirm mit Hinzufügen per Tipp
+
+<b>🔒 Privat & sicher</b>
+• Deine Finanzdaten werden nur auf deinem Gerät gespeichert
+• Kein Konto, keine Anmeldung, keine Cloud-Synchronisierung
+• Liest niemals deine SMS oder dein Bankkonto
+• App-Sperre per Fingerabdruck
+
+<b>💾 Sicherung & Export</b>
+• Mit Passphrase geschützte Sicherung und Wiederherstellung, z. B. in Google Drive
+• Automatische Sicherungen (täglich, wöchentlich oder monatlich) in einen Ordner deiner Wahl
+• Export als CSV oder PDF
+
+<b>🎨 Für dich gemacht</b>
+• Jede Währung, mit deinem bevorzugten Zahlenformat
+• Helles und dunkles Design
+• 16 Sprachen, darunter Deutsch, Englisch, Französisch, Spanisch, Italienisch und Polnisch
+
+<b>✨ Kostenlos, werbefrei und Open Source</b>
+• 100 % kostenlos: keine Werbung, keine In-App-Käufe, kein Abo, keine gesperrten Funktionen
+• Open Source unter der Apache-2.0-Lizenz, jeder kann nachsehen, wie die App funktioniert: github.com/makwana-darshan/expensemanager
+• Aktiv gepflegt, mit neuen Funktionen in jedem Update
+
+Fang heute an und entwickle bessere Geldgewohnheiten, eine Ausgabe nach der anderen.

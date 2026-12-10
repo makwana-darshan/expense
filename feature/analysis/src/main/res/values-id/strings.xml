@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Analisis</string>
+    <string name="average_and_projected">Rata-rata &amp; Proyeksi</string>
+    <string name="day">Hari</string>
+    <string name="week">Minggu</string>
+    <string name="month">Bulan</string>
+    <string name="no_chart_available">Tidak ada data yang tersedia untuk analisis</string>
+    <string name="insights_title">Sorotan</string>
+    <string name="where_money_goes">Ke mana uang Anda pergi</string>
+    <string name="spending_by_weekday">Pengeluaran per hari</string>
+    <string name="biggest_expenses">Pengeluaran terbesar</string>
+    <string name="highlight_top_category">Kategori teratas</string>
+    <string name="highlight_busiest_day">Hari paling boros</string>
+    <string name="highlight_savings">Tabungan</string>
+    <string name="highlight_saved_value">Disimpan dari pemasukan</string>
+    <string name="highlight_overspent_value">Pengeluaran melebihi pemasukan</string>
+    <string name="highlight_of_spending">dari pengeluaran</string>
+    <string name="highlight_of_income">dari pemasukan</string>
+    <string name="compare_title_day">Vs kemarin</string>
+    <string name="compare_title_week">Vs minggu lalu</string>
+    <string name="compare_title_month">Vs bulan lalu</string>
+    <string name="compare_title_year">Vs tahun lalu</string>
+    <string name="compare_title_custom">Vs periode sebelumnya</string>
+    <string name="compare_was">sebelumnya %1$s</string>
+    <string name="compare_new">Baru</string>
+    <string name="compare_same">Sama</string>
+    <string name="compare_biggest_changes">Perubahan terbesar</string>
+    <string name="compare_category_detail">%1$s vs %2$s</string>
+</resources>

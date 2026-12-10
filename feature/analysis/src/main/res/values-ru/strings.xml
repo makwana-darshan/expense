@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis">Анализ</string>
+    <string name="average_and_projected">Среднее и прогноз</string>
+    <string name="day">День</string>
+    <string name="week">Неделя</string>
+    <string name="month">Месяц</string>
+    <string name="no_chart_available">Нет данных для анализа</string>
+    <string name="insights_title">Главное</string>
+    <string name="where_money_goes">Куда уходят деньги</string>
+    <string name="spending_by_weekday">Расходы по дням недели</string>
+    <string name="biggest_expenses">Крупнейшие расходы</string>
+    <string name="highlight_top_category">Главная категория</string>
+    <string name="highlight_busiest_day">Самый затратный день</string>
+    <string name="highlight_savings">Сбережения</string>
+    <string name="highlight_saved_value">Отложено от дохода</string>
+    <string name="highlight_overspent_value">Потрачено больше, чем заработано</string>
+    <string name="highlight_of_spending">расходов</string>
+    <string name="highlight_of_income">дохода</string>
+    <string name="compare_title_day">По сравнению со вчера</string>
+    <string name="compare_title_week">По сравнению с прошлой неделей</string>
+    <string name="compare_title_month">По сравнению с прошлым месяцем</string>
+    <string name="compare_title_year">По сравнению с прошлым годом</string>
+    <string name="compare_title_custom">По сравнению с прошлым периодом</string>
+    <string name="compare_was">было %1$s</string>
+    <string name="compare_new">Новое</string>
+    <string name="compare_same">Без изменений</string>
+    <string name="compare_biggest_changes">Крупнейшие изменения</string>
+    <string name="compare_category_detail">%1$s против %2$s</string>
+</resources>

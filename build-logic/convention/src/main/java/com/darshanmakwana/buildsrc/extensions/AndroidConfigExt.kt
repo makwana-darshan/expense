@@ -1,0 +1,97 @@
+package com.darshanmakwana.buildsrc.extensions
+
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.dependencies
+
+const val TARGET_SDK = 37
+const val COMPILE_SDK: Int = 37
+const val MIN_SDK = 26
+
+const val BENCHMARK_RUNNER = "androidx.test.runner.AndroidJUnitRunner"
+
+fun LibraryExtension.configureAndroid() {
+    // Fallback only — every module sets its own namespace (AGP 9 enforces unique ones).
+    namespace = "com.darshanmakwana.expensemanager"
+
+    compileSdk = COMPILE_SDK
+
+    // AGP 9 removed targetSdk from library defaultConfig; a library has no targetSdk of its own.
+    // It only matters for what its tests and lint run against.
+    testOptions.targetSdk = TARGET_SDK
+    lint.targetSdk = TARGET_SDK
+
+    defaultConfig {
+        minSdk = MIN_SDK
+        testInstrumentationRunner = BENCHMARK_RUNNER
+    }
+
+    packaging {
+        resources {
+            excludes.add("**/attach_hotspot_windows.dll")
+            excludes.add("META-INF/licenses/**")
+            excludes.add("META-INF/AL2.0")
+            excludes.add("META-INF/LGPL2.1")
+            excludes.add("**/com/itextpdf/io/font/cmap_info.txt")
+            excludes.add("**/com/itextpdf/io/font/cmap/*")
+        }
+    }
+}
+
+fun ApplicationExtension.configureAndroid() {
+    namespace = "com.darshanmakwana.expensemanager"
+
+    compileSdk = COMPILE_SDK
+
+    defaultConfig {
+        targetSdk = TARGET_SDK
+        minSdk = MIN_SDK
+        testInstrumentationRunner = BENCHMARK_RUNNER
+    }
+
+    packaging {
+        resources {
+            excludes.add("**/attach_hotspot_windows.dll")
+            excludes.add("META-INF/licenses/**")
+            excludes.add("META-INF/AL2.0")
+            excludes.add("META-INF/LGPL2.1")
+            excludes.add("**/com/itextpdf/io/font/cmap_info.txt")
+            excludes.add("**/com/itextpdf/io/font/cmap/*")
+        }
+    }
+}
+
+// The version comes from version.properties (see AppVersion.kt and the bumpVersion task).
+fun ApplicationExtension.configureAndroidAppVersion(version: AppVersion) {
+    namespace = "com.darshanmakwana.expensemanager"
+    defaultConfig {
+        versionCode = version.code
+        versionName = version.name
+    }
+}
+
+fun configureTestOptions(extension: CommonExtension) {
+    // For Robolectric
+    extension.testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+fun Project.configureAndroidCompose(extension: CommonExtension) {
+    extension.buildFeatures.apply {
+        compose = true
+        buildConfig = true
+    }
+
+    // For Robolectric
+    extension.testOptions.unitTests.isIncludeAndroidResources = true
+
+    dependencies {
+        val bom = libs.findLibrary("androidx-compose-bom").get()
+        add("implementation", platform(bom))
+        add("androidTestImplementation", platform(bom))
+        // collectAsStateWithLifecycle(): stop collecting Room/DataStore flows while the UI is
+        // in the background.
+        add("implementation", libs.findLibrary("androidx-lifecycle-runtimeCompose").get())
+    }
+}

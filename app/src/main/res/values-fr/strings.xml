@@ -1,0 +1,68 @@
+<resources>
+
+    <string name="app_name">Expense Manager</string>
+
+
+    <!-- Failure message strings -->
+
+    <string name="select">Sélectionner</string>
+
+    <string name="title_home">Accueil</string>
+    <string name="view_all">Tout afficher</string>
+    <string name="accounts">Compte</string>
+
+    <string name="category_name">Nom de la catégorie</string>
+
+
+    <string name="title_graph">Graphique</string>
+
+
+    <string name="currency">Devise</string>
+
+    <string name="choose_color">Choisir une couleur</string>
+    <string name="choose_icon">Choisir une icône</string>
+
+
+    <string name="categories">Catégories</string>
+    <string name="total">Total</string>
+    <string name="transaction_summary">Résumé</string>
+    <string name="clear_all">Tout effacer</string>
+    <string name="category_selection_message">Vous devez sélectionner au moins une catégorie pour continuer</string>
+    <string name="share">Partager</string>
+    <string name="hello">Bonjour !</string>
+    <string name="guest">Invité</string>
+    <string name="balance">Solde</string>
+
+    <string name="add_transaction">Ajouter une transaction</string>
+    <string name="cancel">Annuler</string>
+    <string name="ok">OK</string>
+    <string name="settings">Paramètres</string>
+    <string name="analysis">Analyse</string>
+    <string name="transaction">Transaction</string>
+
+    <string name="app_lock_title">Déverrouiller Expense Manager</string>
+    <string name="app_lock_description">Vérifiez votre identité pour continuer</string>
+    <string name="app_lock_unlock">Déverrouiller</string>
+
+    <string name="reminder_primer_title">Ne ratez plus aucune dépense</string>
+    <string name="reminder_primer_description">Recevez un rappel par jour pour noter vos dépenses. Cela prend quelques secondes et garde vos budgets précis.</string>
+    <string name="reminder_primer_turn_on">Activer le rappel quotidien</string>
+    <string name="reminder_primer_not_now">Plus tard</string>
+    <string name="reminder_primer_footnote">Vous pouvez changer l\'heure ou le désactiver à tout moment dans les Paramètres.</string>
+    <string name="shortcut_add_expense_short">Ajouter une dépense</string>
+    <string name="shortcut_add_expense_long">Ajouter une nouvelle dépense</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_net">Net</string>
+    <string name="widget_net_this_period">Net sur la période</string>
+    <string name="widget_income">Revenus</string>
+    <string name="widget_expenses">Dépenses</string>
+    <string name="widget_spent">Dépensé</string>
+    <string name="widget_recent">Récent</string>
+    <string name="widget_no_transactions">Aucune transaction</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_saved_percent">%1$s %% épargné</string>
+    <string name="widget_spent_more_than_earned">Dépenses supérieures aux revenus</string>
+    <string name="widget_income_spent_percent">%1$d %% des revenus dépensés</string>
+    <string name="widget_amount_saved">%1$s épargné</string>
+</resources>

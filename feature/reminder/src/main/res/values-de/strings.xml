@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder">Erinnerung</string>
+    <string name="reminder_notification">Erinnerungsbenachrichtigung</string>
+    <string name="reminder_notification_message">Benachrichtigungszeit, um dich an das Hinzufügen deiner Ausgaben zu erinnern</string>
+    <string name="notification_time">Erinnerungsbenachrichtigungszeit</string>
+    <string name="notification_permission_message">Die Benachrichtigungsberechtigung ist für diese App wichtig. Bitte erteile die Berechtigung.</string>
+    <string name="permission_disabled">Benachrichtigungsberechtigung ist deaktiviert</string>
+    <string name="request_permission">Berechtigung anfordern</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+
+    <string name="permission_required_title">Benachrichtigungen deaktiviert</string>
+    <string name="schedule">Zeitplan</string>
+    <!-- Switch on the Reminder screen for the upcoming-payment heads-up. -->
+    <string name="upcoming_alerts_title">Hinweise zu anstehenden Zahlungen</string>
+    <string name="upcoming_alerts_description">Ein Hinweis am Vorabend, bevor ein wöchentlicher, monatlicher oder jährlicher Dauerposten hinzugefügt wird.</string>
+    <string name="reminder_last_run">Letzte Erinnerungsprüfung: %1$s</string>
+    <string name="reminder_not_run_yet">Es wurde noch keine Erinnerung ausgeführt</string>
+    <string name="reminder_blocked_title">Benachrichtigungen für Expense Manager sind aus</string>
+    <string name="reminder_blocked_body">Erinnerungen erscheinen erst, wenn Benachrichtigungen aktiviert sind.</string>
+    <string name="reminder_turn_on">Aktivieren</string>
+    <string name="reminder_battery_title">Dein Handy stoppt Erinnerungen eventuell, um Akku zu sparen</string>
+    <string name="reminder_battery_body">Erlaube Expense Manager, im Hintergrund zu laufen, damit Erinnerungen pünktlich kommen.</string>
+    <string name="reminder_battery_brand">Auf %1$s-Geräten zusätzlich Autostart aktivieren oder Akku-Beschränkungen für Expense Manager aufheben.</string>
+    <string name="reminder_battery_allow">Erlauben</string>
+    <string name="reminder_more_help">Schritte für dein Handy</string>
+</resources>
