@@ -6,18 +6,21 @@ import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,9 +37,6 @@ import com.darshanmakwana.expensemanager.core.designsystem.em.EmScaffold
 import com.darshanmakwana.expensemanager.core.designsystem.utils.BackHandler
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.ActivityComponentProvider
-import com.darshanmakwana.expensemanager.feature.about.AboutScreen
-import com.darshanmakwana.expensemanager.feature.about.licenses.OpenSourceLicenseDetailScreen
-import com.darshanmakwana.expensemanager.feature.about.licenses.OpenSourceLicensesScreen
 import com.darshanmakwana.expensemanager.feature.account.create.AccountCreateScreen
 import com.darshanmakwana.expensemanager.feature.account.list.AccountListScreen
 import com.darshanmakwana.expensemanager.feature.account.reorder.AccountReOrderScreen
@@ -149,15 +149,6 @@ fun NavGraphBuilder.expenseManagerNavigation(
     composable<ExpenseManagerScreens.CurrencyCustomiseScreen> {
         CurrencyCustomiseScreen()
     }
-    composable<ExpenseManagerScreens.AboutUsScreen> {
-        AboutScreen(componentProvider.getShareRepository())
-    }
-    composable<ExpenseManagerScreens.OpenSourceLicenses> {
-        OpenSourceLicensesScreen()
-    }
-    composable<ExpenseManagerScreens.OpenSourceLicenseDetail> {
-        OpenSourceLicenseDetailScreen()
-    }
     composable<ExpenseManagerScreens.AdvancedSettingsScreen> {
         AdvancedSettingsScreen()
     }
@@ -268,23 +259,57 @@ fun HomeScreen(
             }
         },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier.padding(
-                bottom = paddingValues.calculateBottomPadding(),
-            ),
+        val visitedTabs = remember { java.util.EnumSet.noneOf(HomeScreenBottomBarItems::class.java) }
+        visitedTabs.add(homeScreenBottomBarItems)
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = paddingValues.calculateBottomPadding()),
         ) {
-            when (homeScreenBottomBarItems) {
-                HomeScreenBottomBarItems.Home -> {
-                    DashboardScreen()
-                }
+            HomeScreenBottomBarItems.entries.forEach { tab ->
+                val active = homeScreenBottomBarItems == tab
+                if (active || visitedTabs.contains(tab)) {
+                    key(tab) {
+                        ActiveTabContainer(active = active) {
+                            when (tab) {
+                                HomeScreenBottomBarItems.Home -> {
+                                    DashboardScreen()
+                                }
 
-                HomeScreenBottomBarItems.Analysis -> {
-                    AnalysisScreen()
-                }
+                                HomeScreenBottomBarItems.Analysis -> {
+                                    AnalysisScreen()
+                                }
 
-                HomeScreenBottomBarItems.Transaction -> {
-                    TransactionListScreen(showAddButton = false)
+                                HomeScreenBottomBarItems.Transaction -> {
+                                    TransactionListScreen(
+                                        showAddButton = false,
+                                        isActive = active,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveTabContainer(
+    active: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content) { measurables, constraints ->
+        if (!active) {
+            layout(0, 0) {}
+        } else {
+            val placeables = measurables.map { it.measure(constraints) }
+            val width = placeables.maxOfOrNull { it.width } ?: constraints.minWidth
+            val height = placeables.maxOfOrNull { it.height } ?: constraints.minHeight
+            layout(width, height) {
+                placeables.forEach { it.placeRelative(0, 0) }
             }
         }
     }

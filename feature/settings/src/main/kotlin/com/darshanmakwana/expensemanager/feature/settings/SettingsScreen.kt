@@ -12,13 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.EditNotifications
 import androidx.compose.material.icons.outlined.EventRepeat
 import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
@@ -51,7 +49,6 @@ import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
-import com.darshanmakwana.expensemanager.core.designsystem.em.EmConfirm
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmDivider
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmPinDots
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmPinPad
@@ -128,16 +125,6 @@ private fun SettingsScreenScaffoldView(
     snackbarHostState: EmSnackbarHostState = remember { EmSnackbarHostState() },
     onAction: (SettingAction) -> Unit,
 ) {
-    if (state.showDemoDataConfirmation) {
-        EmConfirm(
-            title = stringResource(id = R.string.demo_data_confirm_title),
-            message = stringResource(id = R.string.demo_data_confirm_message),
-            confirmText = stringResource(id = R.string.demo_data_confirm_action),
-            onConfirm = { onAction.invoke(SettingAction.ConfirmDemoData) },
-            onDismiss = { onAction.invoke(SettingAction.DismissDemoData) },
-        )
-    }
-
     if (state.showThemeSelection) {
         ThemeDialogView {
             onAction.invoke(SettingAction.DismissThemeSelection)
@@ -407,29 +394,6 @@ private fun SettingsScreenContent(
                     title = stringResource(id = R.string.share_app),
                     onClick = { onAction.invoke(SettingAction.ShareApp) },
                 )
-                EmDivider()
-                EmSettingItem(
-                    icon = Icons.Outlined.Info,
-                    title = stringResource(id = com.darshanmakwana.expensemanager.feature.about.R.string.about_us),
-                    onClick = { onAction.invoke(SettingAction.OpenAboutUs) },
-                )
-            }
-        }
-
-        // Developer — debug builds only (no DemoDataRepository is bound in release).
-        if (state.isDemoDataAvailable) {
-            EmSection(title = stringResource(R.string.developer)) {
-                EmCard {
-                    EmSettingItem(
-                        icon = Icons.Outlined.BugReport,
-                        title = stringResource(id = R.string.demo_data),
-                        supporting = stringResource(
-                            id = if (state.isDemoDataLoading) R.string.demo_data_loading else R.string.demo_data_message,
-                        ),
-                        onClick = { onAction.invoke(SettingAction.LoadDemoData) },
-                        enabled = !state.isDemoDataLoading,
-                    )
-                }
             }
         }
 

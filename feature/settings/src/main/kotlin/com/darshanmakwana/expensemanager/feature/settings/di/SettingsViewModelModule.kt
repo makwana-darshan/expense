@@ -19,8 +19,6 @@ val SettingsViewModelModule = module {
             dateTimeFormatSettingRepository = get(),
             appComposeNavigator = get(),
             analyticsRepository = get(),
-            // Only bound in debug builds.
-            demoDataRepository = getOrNull(),
             observeCloudSyncStateUseCase = get(),
         )
     }

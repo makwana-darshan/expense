@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -183,11 +184,14 @@ private fun DashboardScreenContent(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit,
 ) {
+    val now = remember(state.transactionCount, state.shareBannerHiddenUntil) {
+        System.currentTimeMillis()
+    }
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(bottom = 78.dp),
     ) {
-        item {
+        item(key = "filter_view", contentType = "filter") {
             FilterView(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -195,7 +199,7 @@ private fun DashboardScreenContent(
             )
         }
         state.backupWarning?.let { warning ->
-            item("backup_warning") {
+            item(key = "backup_warning", contentType = "backup_warning") {
                 AutoBackupWarningCard(
                     error = warning,
                     onFix = { onAction(DashboardAction.FixAutoBackup) },
@@ -206,7 +210,7 @@ private fun DashboardScreenContent(
                 )
             }
         }
-        item("reminder_banner") {
+        item(key = "reminder_banner", contentType = "reminder_banner") {
             // Draws nothing unless reminders are blocked or off (and the user hasn't snoozed it).
             ReminderBannerItem(
                 state = state,
@@ -227,8 +231,8 @@ private fun DashboardScreenContent(
             }
         }
 
-        if (state.showShareBanner(System.currentTimeMillis())) {
-            item("share_banner") {
+        if (state.showShareBanner(now)) {
+            item(key = "share_banner", contentType = "share_banner") {
                 val context = LocalContext.current
                 LaunchedEffect(Unit) { onAction(DashboardAction.ShareBannerShown) }
                 HomeShareBanner(
@@ -250,7 +254,7 @@ private fun DashboardScreenContent(
             }
         }
 
-        item("customise_dashboard") {
+        item(key = "customise_dashboard", contentType = "customise_dashboard") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -286,7 +290,7 @@ private fun Modifier.sectionTitle(): Modifier = this
 
 /** Income, expense and balance for the selected period. */
 private fun LazyListScope.summarySection(state: DashboardState) {
-    item("summary") {
+    item(key = "summary", contentType = "summary") {
         val context = LocalContext.current
         IncomeExpenseBalanceView(
             transactionPeriod = state.transactionPeriod?.let { DateRangeText.nameWithDates(context, it) }.orEmpty(),
@@ -304,7 +308,7 @@ private fun LazyListScope.accountsSection(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit,
 ) {
-    item("account_item") {
+    item(key = "account_item", contentType = "accounts") {
         Column {
             EmSectionHeader(
                 modifier = Modifier.sectionTitle(),
@@ -322,7 +326,11 @@ private fun LazyListScope.accountsSection(
                     contentPadding = PaddingValues(horizontal = EmTheme.spacing.lg),
                     horizontalArrangement = Arrangement.spacedBy(EmTheme.spacing.lg),
                 ) {
-                    items(state.accounts, key = { it.id }) {
+                    items(
+                        items = state.accounts,
+                        key = { it.id },
+                        contentType = { "account" },
+                    ) {
                         DashBoardAccountItem(
                             modifier = Modifier
                                 .wrapContentWidth(),
@@ -367,7 +375,7 @@ private fun LazyListScope.debtsSection(
 ) {
     if (!state.debtsLoaded) return
     val debts = state.debtTotals
-    item("debts_item") {
+    item(key = "debts_item", contentType = "debts") {
         Column {
             EmSectionHeader(
                 modifier = Modifier.sectionTitle(),
@@ -406,7 +414,7 @@ private fun LazyListScope.transactionsSection(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit,
 ) {
-    item {
+    item(key = "transactions_header", contentType = "section_header") {
         EmSectionHeader(
             modifier = Modifier.sectionTitle(),
             title = stringResource(id = R.string.transaction),
@@ -419,7 +427,11 @@ private fun LazyListScope.transactionsSection(
         itemsIndexed(
             items = state.transactions,
             key = { _, item -> item.id },
+            contentType = { _, _ -> "transaction" },
         ) { index, transaction ->
+            val onClick = remember(transaction, onAction) {
+                { onAction.invoke(DashboardAction.OpenTransactionEdit(transaction)) }
+            }
             EmCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -429,9 +441,7 @@ private fun LazyListScope.transactionsSection(
                 TransactionItem(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            onAction.invoke(DashboardAction.OpenTransactionEdit(transaction))
-                        },
+                        .clickable(onClick = onClick),
                     categoryName = transaction.displayTitle(),
                     categoryColor = transaction.fromAccountIcon.backgroundColor,
                     categoryIcon = transaction.fromAccountIcon.name,
@@ -450,7 +460,7 @@ private fun LazyListScope.transactionsSection(
             }
         }
     } else {
-        item {
+        item(key = "transactions_empty", contentType = "empty") {
             EmEmptyState(
                 illustration = painterResource(Res.drawable.ic_no_transaction),
                 title = stringResource(id = R.string.no_transactions_available),
@@ -468,7 +478,7 @@ private fun LazyListScope.upcomingSection(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit,
 ) {
-    item("upcoming_item") {
+    item(key = "upcoming_item", contentType = "upcoming") {
         Column {
             EmSectionHeader(
                 modifier = Modifier.sectionTitle(),

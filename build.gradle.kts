@@ -4,7 +4,6 @@ buildscript {
         google()
     }
     dependencies {
-        classpath(libs.google.oss.licenses.plugin)
         classpath(libs.org.jacoco.core)
     }
 }

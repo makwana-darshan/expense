@@ -3,7 +3,6 @@ package com.darshanmakwana.expensemanager.di
 import com.darshanmakwana.expensemanager.MainViewModel
 import com.darshanmakwana.expensemanager.core.designsystem.components.CommonViewModelModule
 import com.darshanmakwana.expensemanager.core.settings.di.CoreSettingsModule
-import com.darshanmakwana.expensemanager.feature.about.di.AboutViewModelModule
 import com.darshanmakwana.expensemanager.feature.account.di.AccountViewModelModule
 import com.darshanmakwana.expensemanager.feature.analysis.di.AnalysisViewModelModule
 import com.darshanmakwana.expensemanager.feature.budget.di.BudgetViewModelModule
@@ -62,7 +61,6 @@ val ViewModelModule = module {
         ExportViewModelModule,
         ReminderViewModelModule,
         CurrencyViewModelModule,
-        AboutViewModelModule,
         FilterViewModelModule,
         CountryViewModelModule,
         CommonViewModelModule,

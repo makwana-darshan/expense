@@ -9,13 +9,13 @@
 <h1 align="center">Expense Manager</h1>
 
 <p align="center">
-  Track expenses &amp; budgets, see where your money goes. Simple, private, ad-free.<br/>
-  An open-source Android app built entirely with Kotlin &amp; Jetpack Compose.
+  Track expenses, budgets &amp; debts, see where your money goes. Simple, private, ad-free.<br/>
+  An open-source Android app built 100% with Kotlin &amp; Jetpack Compose.
 </p>
 
 <p align="center">
   <a href="https://developer.android.com/about/versions/oreo"><img src="https://img.shields.io/badge/API-26%2B-brightgreen.svg?style=flat" alt="API 26+"></a>
-  <img src="https://img.shields.io/badge/version-1.4.23-informational.svg?style=flat" alt="Version 1.4.23">
+  <img src="https://img.shields.io/badge/version-1.4.38-informational.svg?style=flat" alt="Version 1.4.38">
   <a href="https://github.com/makwana-darshan/expensemanager/actions/workflows/build.yml"><img src="https://github.com/makwana-darshan/expensemanager/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-100%25-7F52FF.svg?style=flat&logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4.svg?style=flat&logo=jetpackcompose&logoColor=white" alt="Compose"></a>
@@ -26,19 +26,18 @@
 
 ## About
 
-**Expense Manager** is a simple, ad-free personal finance app for Android. Log an expense in seconds, organise it by category and account, set budgets, and see clear charts of your income, expenses and savings. Everything stays on your device — no account, no sign-up, works offline.
+**Expense Manager** is a simple, ad-free personal finance app for Android. Log an expense in seconds, scan a receipt, organise transactions by category and account, track money lent or borrowed, set budgets, and view clear charts of your income, expenses, and savings. Everything stays on your device — no account, no sign-up, works offline.
 
 ### At a glance
 
-- **Expense Manager by [Darshan Makwana](https://github.com/makwana-darshan)** ([LinkedIn](https://www.linkedin.com/in/darshan-makwana-dev) · [Email](mailto:makwanadarshan901@gmail.com))
-- **Free.** No ads, no in-app purchases, no subscription; every feature is available to everyone
-- **No account.** No sign-up and no cloud sync; works fully offline
-- **Private.** Transactions, notes and receipt photos stay on your phone. The app sends only anonymous usage statistics and crash reports (Firebase), and never reads your SMS or bank account
-- **Any currency**, including ₹; UPI, cash and card spends are logged manually in a few taps (no automatic SMS/UPI tracking)
-- **16 languages**, open source under Apache 2.0
-- **Android only** for now; an iPhone version is planned
+- **Built by [Darshan Makwana](https://github.com/makwana-darshan)** ([LinkedIn](https://www.linkedin.com/in/darshan-makwana-dev) · [Email](mailto:makwanadarshan901@gmail.com))
+- **Free & open source.** No ads, no in-app purchases, no subscriptions — licensed under Apache 2.0
+- **No account required.** Works fully offline with on-device persistence
+- **Private by design.** Transactions, notes, debt records, and receipt photos stay on your phone. Anonymous telemetry (Firebase Analytics/Crashlytics) never sends amounts, balances, notes, or free-text entries (enforced via `AnalyticsPrivacy`), and the app never reads your SMS or bank accounts
+- **Any currency & format.** Supports custom currency symbols, prefix/suffix placement, number formatting, and configurable date/time formats
+- **16 languages.** Full in-app locale switching without restarting the system language
 
-It is also a reference project for modern Android development: a multi-module Clean Architecture codebase with Jetpack Compose, MVI-style state management, Koin, Room and type-safe Compose Navigation.
+It is also a reference codebase for modern Android development: a single-Activity, multi-module Clean Architecture project with Jetpack Compose, MVI-flavoured MVVM, Koin DI, Room 3, Kotlin Multiplatform-ready `core:*` layers, custom `Em*` design-system lint rules, Roborazzi screenshot tests, and Macrobenchmark Baseline Profiles.
 
 ---
 
@@ -67,103 +66,130 @@ It is also a reference project for modern Android development: a multi-module Cl
 ## Features
 
 ### 💰 Track every transaction
-- Record **expenses, income and transfers** between accounts
-- Add a category, notes, date/time and **receipt photo attachments** to every entry
-- **Recurring transactions** for bills, rent and salary — daily, weekly, monthly or yearly
-- **Multiple accounts** — cash, bank, savings, credit cards (with available-limit tracking) and more, with drag-to-reorder
-- Search and filter by account, type or date range
-- Optional built-in **calculator** for the amount field (Settings → Advanced)
+- Record **expenses, income, and transfers** between accounts
+- **Scan receipts** with on-device document scanning and OCR text recognition (ML Kit), or attach receipt photos directly
+- One-tap **frequent expense** suggestions and quick-log directly from reminder notifications
+- **Recurring transactions** for bills, rent, and salary — daily, weekly, monthly, or yearly
+- **Multiple accounts** — cash, bank, savings, credit cards (with available-limit tracking), with drag-to-reorder
+- **Custom categories** with selectable default expense/income categories and icon picker
+- Fast search, type filtering, and period/account filters
+- Optional built-in **calculator** for amount entry
+
+### 🤝 People & Debts
+- Track **money lent or borrowed** grouped by person
+- Record **partial repayments**, due dates, and overdue indicators
 
 ### 📊 Insights & statistics
-- **Dashboard** with income, expenses and net balance for the selected period, plus account, category and budget summaries
-- **Category breakdown** donut chart — tap to switch between expense and income
-- **Spending trends** by day, week, month or year
-- **Period comparison** — this month vs. last month with the biggest changes highlighted
+- **Dashboard** with period summary, account balances, category breakdown, and upcoming/budget cards
+- **Category breakdown** and **spending trends** powered by Vico charts
+- **Period comparisons** across day, week, month, year, or custom date ranges
 
 ### 🎯 Budgets
-- Monthly budgets for all spending, or for specific categories and accounts (optional budget name)
-- Progress at a glance — spent, remaining and percentage used
-- Notifications when you're close to or over a budget
+- Monthly budgets across all spending or scoped to specific categories and accounts
+- Spent, remaining, and percentage progress tracking with threshold alerts
 
-### 🔔 Reminders & widget
-- Optional **daily reminder** at a time you choose
-- **Home screen widget** (Jetpack Glance) with your balance, recent transactions and one-tap add
+### 🔔 Reminders & home screen widget
+- Customizable **daily reminder** notifications with quick-add action
+- **Home screen widget** (Jetpack Glance) displaying balance, category icons, recent transactions, and quick add
 
-### 🔒 Private & secure
-- Data stored **only on your device** — no account, no ads, works offline
-- **App lock** with fingerprint / biometric protection
-- **Passphrase-protected backup & restore**, plus scheduled **auto backup**
+### 🔒 Private, secure & portable
+- **Biometric / device credential app lock**
+- **Encrypted backup & restore** (`.emb2` / AES-GCM + PBKDF2 passphrase protection) including receipt/account images, plus scheduled **auto backup**
+- Export transactions and summaries to **CSV** or **PDF**
 
-### 📁 Export
-- Export transactions to **CSV** for spreadsheets
-- Export to **PDF** for sharing and record-keeping
-
-### 🎨 Made for you
-- Material 3 design with **light and dark themes**
-- Any currency, with configurable symbol position (prefix/suffix) and number formatting
-- In-app language switching — available in **16 languages**: English, Arabic, Chinese (Simplified), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese
-- Guided onboarding to pick your country, currency and first account
+### 🎨 Personalized experience
+- Material 3 light & dark themes built on the custom `Em*` design system
+- Configurable **date format**, **time format (12h/24h)**, currency symbol, and number formatting
+- In-app language switcher supporting **16 languages**: English, Arabic, Chinese (Simplified), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, and Vietnamese
+- Guided onboarding for country, currency, and initial account setup
 
 ---
 
 ## Architecture & Tech Stack
 
-Expense Manager is a single-Activity, multi-module app following Clean Architecture with a strict one-way dependency direction: `feature:*` → `core:domain` (use cases) → `core:repository` (interfaces) ← `core:data` (implementations) → `core:database` / `core:datastore`.
-
-Every screen uses the same **MVI-flavoured MVVM** pattern:
+Expense Manager follows a strict one-way Clean Architecture dependency graph across 32 Gradle sub-projects:
 
 ```
-<Screen>State   — immutable data class rendered by the UI
-<Screen>Action  — sealed class of user intents
-<Screen>ViewModel — StateFlow<State> + a single processAction(action) entry point
-<Screen>Event   — one-off effects via Channel (snackbars, rate flow, …)
+:app ──▶ :feature:* ──▶ :core:domain ──▶ :core:repository ◀── :core:data ──▶ :core:database / :core:datastore
+                │                                                                    │
+                └──────────────────▶ :core:designsystem / :core:navigation / :core:common / :core:model
 ```
 
-ViewModels never touch `NavController`; they emit commands through an `AppComposeNavigator` abstraction that a single `LaunchedEffect` applies to the one `NavHost`. Routes are type-safe `@Serializable` objects.
+### UI & State Pattern
+Every screen uses a consistent **MVI-flavoured MVVM** structure:
+- `<Screen>State` — immutable `@Stable` data class rendered by a stateless `<Screen>Content` composable
+- `<Screen>Action` — sealed hierarchy of user intents
+- `<Screen>ViewModel` — exposes `StateFlow<State>` and handles intents via a single `processAction(action)` entry point
+- `<Screen>Event` — optional one-off effects (`Channel` + `receiveAsFlow()`)
+- Navigation goes through `AppComposeNavigator` with type-safe `@Serializable` routes in `:core:navigation`; ViewModels never hold a `NavController`.
 
-| Area                     | Libraries / Tools                                                                                                                                                                                                                                                                |
-|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **UI**                   | [Jetpack Compose](https://developer.android.com/jetpack/compose) (BOM 2026.09), [Material 3](https://m3.material.io/), [Glance](https://developer.android.com/jetpack/compose/glance) widgets, [Lottie](https://airbnb.io/lottie/), [Coil](https://coil-kt.github.io/coil/)      |
-| **Navigation**           | [Compose Navigation](https://developer.android.com/jetpack/compose/navigation) with type-safe routes (kotlinx.serialization)                                                                                                                                                     |
-| **State management**     | [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel), [Kotlin Flow](https://kotlinlang.org/docs/flow.html), [Coroutines](https://kotlinlang.org/docs/coroutines-overview.html)                                                                      |
-| **Persistence**          | [Room](https://developer.android.com/training/data-storage/room) (hand-written, tested migrations), [DataStore](https://developer.android.com/topic/libraries/architecture/datastore)                                                                                            |
-| **Background work**      | [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) (reminders, recurring transactions, auto backup)                                                                                                                                           |
-| **Dependency injection** | [Koin](https://insert-koin.io/), started via [App Startup](https://developer.android.com/topic/libraries/app-startup)                                                                                                                                                            |
-| **Security**             | [AndroidX Biometric](https://developer.android.com/jetpack/androidx/releases/biometric)                                                                                                                                                                                          |
-| **Export**               | [OpenCSV](https://opencsv.sourceforge.net/), PDF                                                                                                                                                                                                                                 |
-| **Quality**              | JUnit, [Robolectric](https://robolectric.org/), [Turbine](https://github.com/cashapp/turbine), [Truth](https://truth.dev/), Mockito, Jacoco coverage, [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview) + Baseline Profiles |
-| **Code style**           | [Spotless](https://github.com/diffplug/spotless) + ktlint                                                                                                                                                                                                                        |
-| **Release**              | GitHub Actions, [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher), Firebase App Distribution / Crashlytics                                                                                                                                              |
-| **Language**             | 100% [Kotlin](https://kotlinlang.org/) 2.4                                                                                                                                                                                                                                       |
+### Design System & Multiplatform Core
+- Core domain, model, repository, settings, database, datastore, and design-system layers target **Kotlin Multiplatform (`commonMain`)**, sharing business logic, Room 3 schemas/migrations, cryptographic backup format, CSV/PDF layout engines, and Compose Multiplatform UI/resources.
+- Every feature module uses `Em*` components and `EmTheme` tokens exclusively — enforced at build time by custom Android Lint checks in `:lint-rules` (`RawMaterialUsage`, `HardcodedTextStyle`, `HardcodedColor`, `HardcodedShape`) and verified visually with **Roborazzi** screenshot tests.
+
+| Area | Libraries & Tools |
+|---|---|
+| **Language** | 100% [Kotlin](https://kotlinlang.org/) 2.4 |
+| **UI** | [Jetpack Compose](https://developer.android.com/jetpack/compose) (BOM 2026.09), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) resources, [Material 3](https://m3.material.io/), [Glance](https://developer.android.com/jetpack/compose/glance), [Vico](https://github.com/patrykandpatrick/vico), [Coil 3](https://coil-kt.github.io/coil/), [Lottie](https://airbnb.io/lottie/) |
+| **Navigation** | [Compose Navigation](https://developer.android.com/jetpack/compose/navigation) with type-safe `@Serializable` routes |
+| **Async & State** | Kotlin Coroutines & Flow, Lifecycle `collectAsStateWithLifecycle` |
+| **Persistence** | [Room 3](https://developer.android.com/training/data-storage/room) (`androidx.room3` + `AndroidSQLiteDriver`, hand-written migrations), [DataStore](https://developer.android.com/topic/libraries/architecture/datastore) |
+| **Background Work** | [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) (reminders, recurring transactions, auto backup) |
+| **DI** | [Koin](https://insert-koin.io/) (initialized via [App Startup](https://developer.android.com/topic/libraries/app-startup)) |
+| **Scanning & Security** | ML Kit Document Scanner & Text Recognition, AndroidX Biometric, `cryptography-kotlin` (AES-GCM / PBKDF2) |
+| **Export** | OpenCSV-compatible writer + custom PDF renderer (`PdfDocument`) |
+| **Quality & Performance** | JUnit 4, Robolectric, Roborazzi, Turbine, Truth, Mockito, Jacoco, Macrobenchmark + Baseline Profiles, custom `:lint-rules`, Spotless + ktlint |
+| **Release & Telemetry** | GitHub Actions, Gradle Play Publisher, Firebase Analytics / Crashlytics |
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Latest stable Android Studio (AGP 9.x)
-- JDK 17+
-- Android SDK 37 (compile/target), device or emulator running API 26+
+- Latest stable **Android Studio** (AGP 9.3+)
+- **JDK 17+**
+- **Android SDK 37** (`compileSdk` / `targetSdk` 37, `minSdk` 26)
 
-### Build & Run
+### Build & Install
 
 ```bash
 # Clone the repository
 git clone https://github.com/makwana-darshan/expensemanager.git
 cd expensemanager
 
-# Build and install the debug variant
+# Build the debug APK
 ./gradlew assembleDebug
+
+# Install on a connected device or emulator
 ./gradlew installDebug
+
+# Build release bundle
+./gradlew --no-configuration-cache bundleRelease
 ```
 
-### Tests & checks
+### Tests, Lint & Verification
 
 ```bash
-./gradlew test                                   # unit tests, all modules
-./gradlew :core:database:connectedDebugAndroidTest  # Room migration tests (device needed)
-./gradlew allDebugCoverage                       # aggregated Jacoco report
-./gradlew spotlessCheck                          # lint / format (spotlessApply to fix)
+# Run all unit tests across modules
+./gradlew test
+
+# Verify design system screenshots (Roborazzi)
+./gradlew :core:designsystem:testAndroidHostTest -Proborazzi.test.verify=true
+# (use -Proborazzi.test.record=true to update golden screenshots intentionally)
+
+# Run Android Lint (includes custom :lint-rules design system checks)
+./gradlew lintDebug
+
+# Check & auto-fix code formatting (Spotless + ktlint)
+./gradlew spotlessCheck
+./gradlew spotlessApply
+
+# Run Room migration & backup compatibility instrumented tests (device/emulator required)
+./gradlew :core:database:connectedAndroidDeviceTest
+./gradlew :core:data:connectedAndroidDeviceTest
+
+# Aggregated Jacoco coverage report
+./gradlew allDebugCoverage
 ```
 
 ---
@@ -172,60 +198,63 @@ cd expensemanager
 
 ```
 expensemanager/
-├── app/                 # Single Activity, NavHost, Koin bootstrap, app lock, widget
-├── build-logic/         # Gradle convention plugins (SDK versions, Compose, Room, DI)
+├── app/                     # Single Activity, root NavHost, Koin bootstrap, app lock, Glance widget
+├── build-logic/             # Gradle convention plugins (SDK config, Compose, Room 3, KMP, DI)
+├── lint-rules/              # Custom Android Lint detector enforcing Em* design system usage
+├── macrobenchmark/          # Startup/scroll benchmarks & Baseline Profile generation
 ├── core/
-│   ├── model/           # Plain domain models
-│   ├── repository/      # Repository interfaces
-│   ├── domain/          # Use cases (one class per operation)
-│   ├── data/            # Repository implementations, mappers, Koin modules
-│   ├── database/        # Room database, DAOs, entities, migrations
-│   ├── datastore/       # DataStore preference wrappers
-│   ├── navigation/      # AppComposeNavigator + type-safe routes
-│   ├── designsystem/    # Shared Compose components & theme
-│   ├── notification/    # Reminders, auto backup & recurring workers
-│   ├── settings/        # Number formatting settings
-│   ├── common/          # Utilities & extensions
-│   └── testing/         # Test fixtures
-├── feature/             # account, analysis, budget, category, country, currency,
-│                        # dashboard, export, filter, language, onboarding,
-│                        # reminder, settings, theme, transaction, about
-├── macrobenchmark/      # Startup benchmarks & baseline profile generation
-└── docs/                # Documentation and screenshots
+│   ├── foundation/          # Pure Kotlin date keys, Instant helpers & coroutine dispatchers
+│   ├── model/               # Multiplatform domain models
+│   ├── repository/          # Repository interfaces & privacy-guarded analytics contracts
+│   ├── domain/              # Use cases grouped by feature + Koin modules
+│   ├── data/                # Repository implementations, encrypted backup, CSV/PDF export, mappers
+│   ├── database/            # Room 3 database, DAOs, entities & hand-written migrations
+│   ├── datastore/           # Named DataStore preference wrappers
+│   ├── settings/            # Number, date & time formatting settings
+│   ├── navigation/          # AppComposeNavigator & type-safe route definitions
+│   ├── designsystem/        # EmTheme tokens, Em* components, CMP resources & Roborazzi tests
+│   ├── notification/        # Daily reminders, auto backup & recurring transaction workers
+│   ├── common/              # Android helpers, formatters & Koin dispatcher module
+│   └── testing/             # Shared test rules & fixtures
+├── feature/
+│   ├── account/             # Accounts list, creation/editing & drag-to-reorder
+│   ├── analysis/            # Charts, trends & category breakdowns
+│   ├── budget/              # Budget management & progress tracking
+│   ├── country/             # Country picker & onboarding setup
+│   ├── currency/            # Currency & number format configuration
+│   ├── dashboard/           # Home summary, notification centre & What's New
+│   ├── debt/                # People & debt ledger with partial repayments
+│   ├── export/              # CSV/PDF export & encrypted backup/restore screens
+│   ├── filter/              # Global date-range, type & account filters
+│   ├── language/            # In-app 16-language selector
+│   ├── reminder/            # Daily reminder scheduling & troubleshooting
+│   ├── settings/            # Preferences, theme, security lock & app settings
+│   ├── theme/               # Light/Dark/System theme configuration
+│   └── transaction/         # Transaction list, search, creation, receipt scan & categories
+└── docs/                    # Documentation & screenshots
 ```
 
 ---
 
 ## Contributing
 
-Contributions are welcome! Whether it's a bug fix, new feature, translation or documentation improvement — every PR helps.
+Contributions are welcome — bug fixes, features, performance improvements, translations, or documentation updates.
 
 1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Run** `./gradlew spotlessApply test` before committing
-4. **Commit** your changes and **push** the branch
-5. **Open** a Pull Request
+2. **Create** a feature branch (`git checkout -b feature/my-change`)
+3. **Run checks** before committing:
+   ```bash
+   ./gradlew spotlessApply test lintDebug :core:designsystem:testAndroidHostTest -Proborazzi.test.verify=true
+   ```
+4. **Commit** your changes and **open a Pull Request**
 
-Please [file an issue](https://github.com/makwana-darshan/expensemanager/issues) for bugs, suggestions, or feature requests.
-
----
-
-## Roadmap
-
-- [x] CSV & PDF export
-- [x] Biometric app lock
-- [x] Home screen widget
-- [x] Recurring transactions
-- [x] Encrypted backup & restore with auto backup
-- [x] 16 languages with in-app language switching
-- [ ] Full multi-currency conversion with live exchange rates
-- [ ] Cloud sync
+Please [open an issue](https://github.com/makwana-darshan/expensemanager/issues) for bugs, suggestions, or feature requests.
 
 ---
 
 ## License
 
-**Expense Manager** is distributed under the terms of the Apache License (Version 2.0). See the [LICENSE](LICENSE) file for details.
+**Expense Manager** is distributed under the terms of the Apache License (Version 2.0). See [LICENSE](LICENSE) for details.
 
 ```
 Copyright 2026 Darshan Makwana

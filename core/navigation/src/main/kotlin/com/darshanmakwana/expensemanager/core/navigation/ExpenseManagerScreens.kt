@@ -32,16 +32,6 @@ sealed class ExpenseManagerScreens {
     data object CurrencyCustomiseScreen : ExpenseManagerScreens()
 
     @Serializable
-    data object AboutUsScreen : ExpenseManagerScreens()
-
-    /** About → Open source licences: every bundled library (our own screen, not Google's). */
-    @Serializable
-    data object OpenSourceLicenses : ExpenseManagerScreens()
-
-    @Serializable
-    data class OpenSourceLicenseDetail(val name: String) : ExpenseManagerScreens()
-
-    @Serializable
     data object AdvancedSettingsScreen : ExpenseManagerScreens()
 
     @Serializable
@@ -125,7 +115,6 @@ object ExpenseManagerArgsNames {
     const val REPEAT: String = "repeat"
     const val FROM_SHARE: String = "fromShare"
     const val PAY_CARD_ACCOUNT_ID: String = "payCardAccountId"
-    const val LICENSE_NAME: String = "name"
     const val PERIOD: String = "period"
     const val PERSON_ID: String = "personId"
     const val KIND: String = "kind"

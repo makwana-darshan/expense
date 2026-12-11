@@ -1,6 +1,5 @@
 package com.darshanmakwana.expensemanager.core.designsystem.ui.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -26,16 +25,16 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -97,12 +96,17 @@ fun TransactionItem(
     val swipeMax = with(density) { 140.dp.toPx() }
     val snapAt = with(density) { 60.dp.toPx() }
     var rawOffset by remember { mutableFloatStateOf(0f) }
-    val animatedOffset by animateFloatAsState(
+    val animatedOffsetState = animateFloatAsState(
         targetValue = rawOffset,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "swipe",
     )
-    val revealFraction = (abs(animatedOffset) / swipeMax).coerceIn(0f, 1f)
+    val hasSwipeActions = onEdit != null || onDelete != null
+    val isSwipeVisible by remember(hasSwipeActions) {
+        derivedStateOf {
+            hasSwipeActions && (rawOffset < -0.5f || animatedOffsetState.value < -0.5f)
+        }
+    }
     // offset {} is mirrored in RTL (the actions sit on the left there), but drag deltas are
     // not, so flip them to keep "swipe towards the start edge" revealing the actions.
     val dragDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
@@ -115,11 +119,13 @@ fun TransactionItem(
             .clip(EmTheme.shapes.xs), // clip overflow from swipe
     ) {
         // ── Revealed actions (behind the row) ──────────────────────
-        if (onEdit != null || onDelete != null) {
+        if (isSwipeVisible) {
             Row(
                 modifier = Modifier
                     .matchParentSize()
-                    .alpha(revealFraction),
+                    .graphicsLayer {
+                        alpha = (abs(animatedOffsetState.value) / swipeMax).coerceIn(0f, 1f)
+                    },
                 horizontalArrangement = Arrangement.End,
             ) {
                 if (onEdit != null) {
@@ -151,10 +157,10 @@ fun TransactionItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset { IntOffset(animatedOffset.roundToInt(), 0) }
+                .offset { IntOffset(animatedOffsetState.value.roundToInt(), 0) }
                 .background(EmTheme.colors.scheme.surfaceContainerLowest)
                 .then(
-                    if (onEdit != null || onDelete != null) {
+                    if (hasSwipeActions) {
                         Modifier.pointerInput(Unit) {
                             detectHorizontalDragGestures(
                                 onDragEnd = {
@@ -194,16 +200,15 @@ fun TransactionItem(
                         Modifier
                     },
                 )
-                .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.md)
-                .animateContentSize(),
+                .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.md),
         ) {
             // ── Category / transfer icon ───────────────────────────
             CategoryIconBox(
                 icon = if (isTransfer) "ic_transfer_account" else categoryIcon,
-                iconColor = if (isTransfer) {
-                    String.format("#%08X", EmTheme.colors.scheme.tertiary.toArgb())
+                tintColor = if (isTransfer) {
+                    EmTheme.colors.scheme.tertiary
                 } else {
-                    categoryColor
+                    remember(categoryColor) { Color(getColorValue(categoryColor)) }
                 },
                 contentDescription = categoryName,
                 modifier = Modifier.align(Alignment.CenterVertically),
@@ -303,20 +308,19 @@ fun TransactionItem(
 @Composable
 private fun CategoryIconBox(
     icon: String,
-    iconColor: String,
+    tintColor: Color,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val tint = Color(getColorValue(iconColor))
-
+    val bgTint = remember(tintColor) { tintColor.tint() }
     Box(
         modifier = modifier
             .size(44.dp)
             .clip(EmTheme.shapes.md)
-            .background(tint.tint())
+            .background(bgTint)
             .border(
                 width = 1.dp,
-                color = tint.tint(),
+                color = bgTint,
                 shape = EmTheme.shapes.md,
             ),
         contentAlignment = Alignment.Center,
@@ -324,7 +328,7 @@ private fun CategoryIconBox(
         EmIcon(
             painter = painterResource(emIconFor(icon)),
             contentDescription = contentDescription,
-            tint = tint,
+            tint = tintColor,
         )
     }
 }
@@ -340,7 +344,7 @@ private fun AccountSubtitle(
     accountName: String,
     modifier: Modifier = Modifier,
 ) {
-    val tint = Color(getColorValue(accountColor))
+    val tint = remember(accountColor) { Color(getColorValue(accountColor)) }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -375,6 +379,9 @@ private fun TransferAccountsRow(
     toColor: String,
     toName: String,
 ) {
+    val fromTint = remember(fromColor) { Color(getColorValue(fromColor)) }
+    val toTint = remember(toColor) { Color(getColorValue(toColor)) }
+
     Column(verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.xxs)) {
         // From account
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -382,13 +389,13 @@ private fun TransferAccountsRow(
                 painter = painterResource(emIconFor(fromIcon)),
                 contentDescription = null,
                 size = EmTheme.icons.sm,
-                tint = Color(getColorValue(fromColor)),
+                tint = fromTint,
             )
             Spacer(Modifier.width(EmTheme.spacing.xs))
             EmText(
                 text = fromName,
                 role = EmTextRole.Supporting,
-                color = Color(getColorValue(fromColor)).copy(alpha = 0.85f),
+                color = fromTint.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -408,13 +415,13 @@ private fun TransferAccountsRow(
                 painter = painterResource(emIconFor(toIcon)),
                 contentDescription = null,
                 size = EmTheme.icons.sm,
-                tint = Color(getColorValue(toColor)),
+                tint = toTint,
             )
             Spacer(Modifier.width(EmTheme.spacing.xs))
             EmText(
                 text = toName,
                 role = EmTextRole.Supporting,
-                color = Color(getColorValue(toColor)).copy(alpha = 0.85f),
+                color = toTint.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

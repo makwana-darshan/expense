@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -43,8 +44,8 @@ import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomSheet
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmChip
-import com.darshanmakwana.expensemanager.core.designsystem.em.EmDivider
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmEmptyState
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmFab
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmIconButton
@@ -87,6 +88,7 @@ fun TransactionListScreen(
     showBackNavigationIcon: Boolean = false,
     // False inside Home's tabs, where the bottom bar's centre "+" adds a transaction instead.
     showAddButton: Boolean = true,
+    isActive: Boolean = true,
     viewModel: TransactionListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -120,11 +122,12 @@ fun TransactionListScreen(
     }
 
     TransactionListScreenContent(
-        showBackNavigationIcon,
-        showAddButton,
-        state,
-        viewModel::processAction,
-        snackbarHostState,
+        showBackNavigationIcon = showBackNavigationIcon,
+        showAddButton = showAddButton,
+        isActive = isActive,
+        state = state,
+        onAction = viewModel::processAction,
+        snackbarHostState = snackbarHostState,
     )
 }
 
@@ -132,13 +135,14 @@ fun TransactionListScreen(
 private fun TransactionListScreenContent(
     showBackNavigationIcon: Boolean,
     showAddButton: Boolean = true,
+    isActive: Boolean = true,
     state: TransactionListState,
     onAction: (TransactionListAction) -> Unit,
     snackbarHostState: EmSnackbarHostState = remember { EmSnackbarHostState() },
 ) {
     // Search is always visible under the title (no tap to open it, and it doesn't grab focus, so
     // the keyboard only appears when the user taps it). Back clears an active search first.
-    BackHandler(enabled = state.searchQuery.isNotEmpty()) {
+    BackHandler(enabled = isActive && state.searchQuery.isNotEmpty()) {
         onAction(TransactionListAction.Search(""))
     }
 
@@ -225,11 +229,15 @@ private fun TransactionListScreen(
     onSearchScopeChange: (SearchScope) -> Unit = {},
     onItemClick: ((TransactionUiItem) -> Unit)? = null,
 ) {
+    val flatItems = remember(state.transactionListItem) {
+        buildFlatItems(state.transactionListItem)
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = 88.dp), // clear the FAB
     ) {
-        item {
+        item(key = "filter_view", contentType = "filter") {
             FilterView(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -238,7 +246,7 @@ private fun TransactionListScreen(
         }
 
         state.searchSummary?.let { summary ->
-            item(key = "search_summary") {
+            item(key = "search_summary", contentType = "search_summary") {
                 SearchSummaryRow(
                     summary = summary,
                     scope = state.searchScope,
@@ -248,7 +256,7 @@ private fun TransactionListScreen(
         }
 
         if (state.isLoading) {
-            item {
+            item(key = "loading", contentType = "loading") {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -258,8 +266,8 @@ private fun TransactionListScreen(
                     EmLoading()
                 }
             }
-        } else if (state.transactionListItem.isEmpty()) {
-            item {
+        } else if (flatItems.isEmpty()) {
+            item(key = "empty", contentType = "empty") {
                 EmEmptyState(
                     illustration = painterResource(Res.drawable.ic_no_transaction),
                     title = when {
@@ -273,26 +281,69 @@ private fun TransactionListScreen(
                 )
             }
         } else {
-            val sections = buildSections(state.transactionListItem)
-
-            sections.forEachIndexed { sectionIndex, section ->
-                when (section) {
-                    is Section.Header -> {
-                        item(key = "header_${section.item.date}") {
-                            TransactionHeaderItem(
-                                date = section.item.date,
-                                tone = section.item.amountTone,
-                                totalAmount = section.item.totalAmount,
-                            )
-                        }
+            items(
+                items = flatItems,
+                key = { it.key },
+                contentType = { it.contentType },
+            ) { entry ->
+                when (entry) {
+                    is FlatListItem.Header -> {
+                        TransactionHeaderItem(
+                            date = entry.item.date,
+                            tone = entry.item.amountTone,
+                            totalAmount = entry.item.totalAmount,
+                        )
                     }
 
-                    is Section.TransactionGroup -> {
-                        item(key = "group_$sectionIndex") {
-                            TransactionGroupCard(
-                                transactions = section.items,
-                                onItemClick = onItemClick,
-                                onDelete = onDelete,
+                    is FlatListItem.Transaction -> {
+                        val item = entry.item
+                        val debtKind = item.debtKind
+                        val clickHandler = remember(item, onItemClick) {
+                            onItemClick?.let { click -> { click(item) } }
+                        }
+                        val deleteHandler = remember(item, debtKind, onDelete) {
+                            if (debtKind != null) null else onDelete?.let { delete -> { delete(item) } }
+                        }
+                        EmCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.xxs),
+                            position = entry.position,
+                        ) {
+                            TransactionItem(
+                                modifier = Modifier.fillMaxWidth(),
+                                // A debt entry reads "Lent to Ravi"; categoryName holds the person's name.
+                                categoryName = if (debtKind != null) {
+                                    stringResource(debtKind.rowTitleRes(), item.categoryName)
+                                } else {
+                                    item.displayTitle()
+                                },
+                                categoryColor = if (debtKind != null) {
+                                    item.categoryIcon.backgroundColor
+                                } else {
+                                    item.fromAccountIcon.backgroundColor
+                                },
+                                categoryIcon = if (debtKind != null) {
+                                    item.categoryIcon.name
+                                } else {
+                                    item.fromAccountIcon.name
+                                },
+                                amount = item.amount,
+                                date = item.date,
+                                notes = null,
+                                transactionType = item.transactionType,
+                                isRecurring = item.isRecurring,
+                                fromAccountName = item.fromAccountName,
+                                fromAccountIcon = item.fromAccountIcon.name,
+                                fromAccountColor = item.fromAccountIcon.backgroundColor,
+                                toAccountName = item.toAccountName,
+                                toAccountIcon = item.toAccountIcon?.name,
+                                toAccountColor = item.toAccountIcon?.backgroundColor,
+                                onClick = clickHandler ?: {},
+                                // Swipe to reveal edit/delete (also offered to TalkBack as actions). Debt entries
+                                // are deleted from their own screen, where the account effect is explained.
+                                onEdit = clickHandler,
+                                onDelete = deleteHandler,
                             )
                         }
                     }
@@ -302,18 +353,44 @@ private fun TransactionListScreen(
     }
 }
 
-private sealed interface Section {
-    data class Header(val item: TransactionListItem.HeaderItem) : Section
-    data class TransactionGroup(val items: List<TransactionUiItem>) : Section
+private sealed interface FlatListItem {
+    val key: String
+    val contentType: String
+
+    data class Header(
+        override val key: String,
+        val item: TransactionListItem.HeaderItem,
+    ) : FlatListItem {
+        override val contentType: String get() = "header"
+    }
+
+    data class Transaction(
+        override val key: String,
+        val item: TransactionUiItem,
+        val position: EmCardPosition,
+    ) : FlatListItem {
+        override val contentType: String get() = "transaction"
+    }
 }
 
-private fun buildSections(items: List<TransactionListItem>): List<Section> {
-    val sections = mutableListOf<Section>()
+private fun buildFlatItems(items: List<TransactionListItem>): List<FlatListItem> {
+    val result = ArrayList<FlatListItem>(items.size)
     val pending = mutableListOf<TransactionUiItem>()
+    var currentDate = ""
 
     fun flush() {
-        if (pending.isNotEmpty()) {
-            sections.add(Section.TransactionGroup(pending.toList()))
+        val size = pending.size
+        if (size > 0) {
+            for (index in 0 until size) {
+                val tx = pending[index]
+                result.add(
+                    FlatListItem.Transaction(
+                        key = "tx_${currentDate}_${tx.id}",
+                        item = tx,
+                        position = EmCardPosition(index, size),
+                    ),
+                )
+            }
             pending.clear()
         }
     }
@@ -322,7 +399,13 @@ private fun buildSections(items: List<TransactionListItem>): List<Section> {
         when (item) {
             is TransactionListItem.HeaderItem -> {
                 flush()
-                sections.add(Section.Header(item))
+                currentDate = item.date
+                result.add(
+                    FlatListItem.Header(
+                        key = "header_${item.date}",
+                        item = item,
+                    ),
+                )
             }
 
             is TransactionListItem.TransactionItem -> {
@@ -335,69 +418,7 @@ private fun buildSections(items: List<TransactionListItem>): List<Section> {
         }
     }
     flush()
-    return sections
-}
-
-@Composable
-private fun TransactionGroupCard(
-    transactions: List<TransactionUiItem>,
-    onItemClick: ((TransactionUiItem) -> Unit)?,
-    onDelete: ((TransactionUiItem) -> Unit)? = null,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.xxs),
-    ) {
-        EmCard {
-            transactions.forEachIndexed { index, item ->
-                val debtKind = item.debtKind
-                TransactionItem(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    // A debt entry reads "Lent to Ravi"; categoryName holds the person's name.
-                    categoryName = if (debtKind != null) {
-                        stringResource(debtKind.rowTitleRes(), item.categoryName)
-                    } else {
-                        item.displayTitle()
-                    },
-                    categoryColor = if (debtKind != null) {
-                        item.categoryIcon.backgroundColor
-                    } else {
-                        item.fromAccountIcon.backgroundColor
-                    },
-                    categoryIcon = if (debtKind != null) {
-                        item.categoryIcon.name
-                    } else {
-                        item.fromAccountIcon.name
-                    },
-                    amount = item.amount,
-                    date = item.date,
-                    notes = null,
-                    transactionType = item.transactionType,
-                    isRecurring = item.isRecurring,
-                    fromAccountName = item.fromAccountName,
-                    fromAccountIcon = item.fromAccountIcon.name,
-                    fromAccountColor = item.fromAccountIcon.backgroundColor,
-                    toAccountName = item.toAccountName,
-                    toAccountIcon = item.toAccountIcon?.name,
-                    toAccountColor = item.toAccountIcon?.backgroundColor,
-                    onClick = {
-                        onItemClick?.invoke(item)
-                    },
-                    // Swipe to reveal edit/delete (also offered to TalkBack as actions). Debt entries
-                    // are deleted from their own screen, where the account effect is explained.
-                    onEdit = onItemClick?.let { click -> { click(item) } },
-                    onDelete = if (debtKind != null) null else onDelete?.let { delete -> { delete(item) } },
-                )
-
-                // Thin inset divider between rows — not after the last one
-                if (index < transactions.lastIndex) {
-                    EmDivider()
-                }
-            }
-        }
-    }
+    return result
 }
 
 /**

@@ -14,7 +14,6 @@ import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsEvents
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsParams
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
-import com.darshanmakwana.expensemanager.core.repository.DemoDataRepository
 import com.darshanmakwana.expensemanager.core.repository.SettingsRepository
 import com.darshanmakwana.expensemanager.core.repository.logSettingChanged
 import com.darshanmakwana.expensemanager.core.settings.domain.repository.DateTimeFormatSettingRepository
@@ -36,8 +35,6 @@ class SettingsViewModel(
     private val dateTimeFormatSettingRepository: DateTimeFormatSettingRepository,
     private val appComposeNavigator: AppComposeNavigator,
     private val analyticsRepository: AnalyticsRepository,
-    /** Null in release builds, which hides the debug-only "Load demo data" option. */
-    private val demoDataRepository: DemoDataRepository? = null,
     private val observeCloudSyncStateUseCase: ObserveCloudSyncStateUseCase? = null,
 ) : ViewModel() {
 
@@ -49,7 +46,6 @@ class SettingsViewModel(
             currency = getDefaultCurrencyUseCase.invoke(),
             theme = null,
             showThemeSelection = false,
-            isDemoDataAvailable = demoDataRepository != null,
         ),
     )
     val state = _state.asStateFlow()
@@ -109,26 +105,8 @@ class SettingsViewModel(
         appComposeNavigator.popBackStack()
     }
 
-    private fun openAboutUs() {
-        appComposeNavigator.navigate(ExpenseManagerScreens.AboutUsScreen)
-    }
-
     private fun openAdvancedSettings() {
         appComposeNavigator.navigate(ExpenseManagerScreens.AdvancedSettingsScreen)
-    }
-
-    private fun loadDemoData() {
-        val repository = demoDataRepository ?: return
-        _state.update { it.copy(showDemoDataConfirmation = false, isDemoDataLoading = true) }
-        viewModelScope.launch {
-            val result = repository.loadDemoData()
-            _state.update { it.copy(isDemoDataLoading = false) }
-            _event.send(
-                SettingEvent.ShowMessage(
-                    if (result.isSuccess) R.string.demo_data_loaded else R.string.demo_data_failed,
-                ),
-            )
-        }
     }
 
     private fun onToggleAppLock() {
@@ -331,15 +309,7 @@ class SettingsViewModel(
 
     fun processAction(action: SettingAction) {
         when (action) {
-            SettingAction.LoadDemoData -> _state.update { it.copy(showDemoDataConfirmation = true) }
-
-            SettingAction.ConfirmDemoData -> loadDemoData()
-
-            SettingAction.DismissDemoData -> _state.update { it.copy(showDemoDataConfirmation = false) }
-
             SettingAction.ClosePage -> closePage()
-
-            SettingAction.OpenAboutUs -> openAboutUs()
 
             SettingAction.OpenAdvancedSettings -> openAdvancedSettings()
 

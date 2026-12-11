@@ -48,8 +48,4 @@ data class SettingState(
     val isBiometricUnlockEnabled: Boolean = false,
     val pinSheetState: PinSetupSheetState? = null,
     val isScreenshotBlocked: Boolean = false,
-    // Developer section — debug builds only (see DemoDataRepository).
-    val isDemoDataAvailable: Boolean = false,
-    val showDemoDataConfirmation: Boolean = false,
-    val isDemoDataLoading: Boolean = false,
 )

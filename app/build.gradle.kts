@@ -6,7 +6,6 @@ import java.util.Properties
 
 plugins {
     id("darshanmakwana.plugin.android.app")
-    id("com.google.android.gms.oss-licenses-plugin")
     id("darshanmakwana.plugin.kotlin.basic")
     id("darshanmakwana.plugin.compose")
     id("darshanmakwana.plugin.di")
@@ -234,7 +233,6 @@ dependencies {
     implementation(project(":feature:export"))
     implementation(project(":feature:reminder"))
     implementation(project(":feature:currency"))
-    implementation(project(":feature:about"))
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
@@ -256,9 +254,6 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
 
-    // Debug-only demo data (app/src/debug) wipes the database with RoomDatabase.clearAllTables(),
-    // which needs Room on this module's classpath (core:database keeps it as an implementation detail).
-    debugImplementation(libs.room3.runtime)
     // Debug-only Google Drive backup spike (app/src/debug/.../drive): the Google authorization dialog.
     debugImplementation(libs.google.play.services.auth)
     // Android Studio's preview renderer (came through core:designsystem's debugApi before it became multiplatform).

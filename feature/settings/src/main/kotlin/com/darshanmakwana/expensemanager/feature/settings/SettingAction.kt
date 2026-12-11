@@ -15,8 +15,6 @@ sealed class SettingAction {
 
     data object OpenAdvancedSettings : SettingAction()
 
-    data object OpenAboutUs : SettingAction()
-
     data object OpenNotification : SettingAction()
 
     data object OpenCurrencyEdit : SettingAction()
@@ -54,13 +52,6 @@ sealed class SettingAction {
     data object DismissPinSheet : SettingAction()
 
     data object ToggleScreenshotBlock : SettingAction()
-
-    // Developer section (debug builds only)
-    data object LoadDemoData : SettingAction()
-
-    data object ConfirmDemoData : SettingAction()
-
-    data object DismissDemoData : SettingAction()
 
     data class SelectDateFormat(val format: DateFormatType) : SettingAction()
 
