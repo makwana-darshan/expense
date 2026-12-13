@@ -61,4 +61,6 @@
     <string name="pay_bill" tools:ignore="MissingTranslation">Pay bill</string>
     <string name="pay_credit_card_bill" tools:ignore="MissingTranslation">Pay credit card bill</string>
     <string name="pay_card_bill_short" tools:ignore="MissingTranslation">Pay %1$s bill</string>
+    <string name="add_money" tools:ignore="MissingTranslation">Add money</string>
+    <string name="transfer_money" tools:ignore="MissingTranslation">Transfer</string>
 </resources>

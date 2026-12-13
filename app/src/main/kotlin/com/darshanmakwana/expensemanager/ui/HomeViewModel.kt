@@ -2,6 +2,7 @@ package com.darshanmakwana.expensemanager.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.ObserveCloudSyncStateUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.reminder.UpdateReminderStatusUseCase
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -29,7 +31,8 @@ class HomeViewModel(
     private val reminderTimeRepository: ReminderTimeRepository,
     private val feedbackRepository: FeedbackRepository,
     private val appComposeNavigator: AppComposeNavigator,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
+    observeCloudSyncStateUseCase: ObserveCloudSyncStateUseCase? = null,
 ) : ViewModel() {
 
     private val _homeScreenBottomBarItems = MutableStateFlow(HomeScreenBottomBarItems.Home)
@@ -47,6 +50,35 @@ class HomeViewModel(
             val landing = settingsRepository.getLandingPage().first().toBottomBarItem()
             _homeScreenBottomBarItems.value = landing
             _landingTab.value = landing
+        }
+    }
+
+    private val cloudNameFlow = observeCloudSyncStateUseCase?.invoke()
+        ?.map { it.user?.displayName?.trim()?.takeIf { name -> name.isNotEmpty() } }
+        ?: flowOf(null)
+
+    val greetingState: StateFlow<UserGreetingState> = combine(
+        settingsRepository.getUserName(),
+        settingsRepository.isUserNamePrompted(),
+        cloudNameFlow,
+    ) { savedName, prompted, cloudName ->
+        val effectiveName = savedName ?: cloudName
+        UserGreetingState(
+            loaded = true,
+            userName = effectiveName,
+            needsNamePrompt = effectiveName == null && !prompted,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserGreetingState())
+
+    fun saveUserName(name: String) {
+        viewModelScope.launch {
+            settingsRepository.setUserName(name)
+        }
+    }
+
+    fun skipUserNamePrompt() {
+        viewModelScope.launch {
+            settingsRepository.setUserNamePrompted(true)
         }
     }
 
@@ -165,6 +197,12 @@ private data class ReminderPrimerOffer(
     val show: Boolean = false,
     val source: String = PRIMER_SOURCE_FIRST_SAVE,
     val firstSavePending: Boolean = false,
+)
+
+data class UserGreetingState(
+    val loaded: Boolean = false,
+    val userName: String? = null,
+    val needsNamePrompt: Boolean = false,
 )
 
 private const val PRIMER_SOURCE_FIRST_SAVE = "first_save"

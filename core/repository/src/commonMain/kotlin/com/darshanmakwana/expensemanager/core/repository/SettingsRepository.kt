@@ -81,4 +81,13 @@ interface SettingsRepository {
     fun isAutoOpenCalculator(): Flow<Boolean>
 
     suspend fun setAutoOpenCalculator(enabled: Boolean): Resource<Boolean>
+
+    /** Optional user display name shown in the Home top bar and app-open greeting. */
+    fun getUserName(): Flow<String?>
+
+    suspend fun setUserName(name: String?): Resource<Boolean>
+
+    fun isUserNamePrompted(): Flow<Boolean>
+
+    suspend fun setUserNamePrompted(prompted: Boolean): Resource<Boolean>
 }

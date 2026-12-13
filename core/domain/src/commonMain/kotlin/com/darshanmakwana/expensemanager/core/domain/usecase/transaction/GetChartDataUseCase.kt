@@ -66,12 +66,15 @@ class GetChartDataUseCase(
             val transactionItems = ArrayList<TransactionUiItem>(transactions.size)
 
             transactions.forEach { item ->
-                val key = chartBucketStart(groupType, item.createdOn)
-                val bucket = bucketTotals.getOrPut(key) { DoubleArray(2) }
                 val amount = item.amount.amount
-                when {
-                    item.category.type.isExpense() -> bucket[0] += amount
-                    item.category.type.isIncome() -> bucket[1] += amount
+                if (item.type.isExpense() || item.type.isIncome()) {
+                    val key = chartBucketStart(groupType, item.createdOn)
+                    val bucket = bucketTotals.getOrPut(key) { DoubleArray(2) }
+                    if (item.type.isExpense()) {
+                        bucket[0] += amount
+                    } else {
+                        bucket[1] += amount
+                    }
                 }
                 transactionItems.add(
                     item.toTransactionUIModel(getFormattedAmountUseCase.invoke(amount, currency)),

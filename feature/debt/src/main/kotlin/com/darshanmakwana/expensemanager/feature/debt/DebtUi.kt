@@ -17,11 +17,27 @@ fun DebtEntryKind.labelRes(): Int = when (this) {
     DebtEntryKind.PAID -> R.string.debt_kind_paid
 }
 
+/** One-line explanation shown below the kind chips on the entry form. */
+@StringRes
+fun DebtEntryKind.descriptionRes(): Int = when (this) {
+    DebtEntryKind.LENT -> R.string.debt_kind_lent_desc
+    DebtEntryKind.BORROWED -> R.string.debt_kind_borrowed_desc
+    DebtEntryKind.RECEIVED -> R.string.debt_kind_received_desc
+    DebtEntryKind.PAID -> R.string.debt_kind_paid_desc
+}
+
 /** Where the money went or came from, as the account field's label. */
 @StringRes
 fun DebtEntryKind.accountLabelRes(): Int = when (this) {
     DebtEntryKind.LENT, DebtEntryKind.PAID -> R.string.debt_account_from
     DebtEntryKind.BORROWED, DebtEntryKind.RECEIVED -> R.string.debt_account_into
+}
+
+/** Short account movement label used in entry history rows: "From Cash" / "Into Cash". */
+@StringRes
+fun DebtEntryKind.accountShortLabelRes(): Int = when (this) {
+    DebtEntryKind.LENT, DebtEntryKind.PAID -> R.string.debt_account_from_short
+    DebtEntryKind.BORROWED, DebtEntryKind.RECEIVED -> R.string.debt_account_into_short
 }
 
 /** Whether a person's balance means they owe the user, the user owes them, or it's settled. */

@@ -55,13 +55,14 @@ class OnboardingRulesTest {
 
     @Test
     fun goalSectionsFollowTheSummary() {
-        val order = OnboardingRules.homeOrder(setOf(OnboardingGoal.DEBTS, OnboardingGoal.BILLS))
+        val order = OnboardingRules.homeOrder(setOf(OnboardingGoal.DEBTS, OnboardingGoal.TRACK))
         assertEquals(
-            listOf(DashboardSection.SUMMARY, DashboardSection.UPCOMING, DashboardSection.DEBTS),
+            listOf(DashboardSection.SUMMARY, DashboardSection.TRANSACTIONS, DashboardSection.DEBTS),
             order.take(3),
         )
         assertEquals(DashboardSection.DEFAULT_ORDER.toSet(), order.toSet())
         assertEquals(DashboardSection.DEFAULT_ORDER.size, order.size)
+        assertEquals(DashboardSection.DEFAULT_ORDER, OnboardingRules.homeOrder(setOf(OnboardingGoal.BILLS)))
         assertEquals(DashboardSection.DEFAULT_ORDER, OnboardingRules.homeOrder(setOf(OnboardingGoal.BACKUP)))
     }
 

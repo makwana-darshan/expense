@@ -20,7 +20,7 @@ fun Account.toEntityModel(): AccountEntity = AccountEntity(
 
 fun AccountEntity.toDomainModel(): Account = Account(
     id = id,
-    name = name,
+    name = name.trim(),
     type = type,
     storedIcon = StoredIcon(
         name = iconName,

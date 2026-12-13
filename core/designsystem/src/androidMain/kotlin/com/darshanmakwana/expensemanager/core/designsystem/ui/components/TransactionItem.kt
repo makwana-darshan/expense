@@ -89,6 +89,8 @@ fun TransactionItem(
     onDelete: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     isRecurring: Boolean = false,
+    fromAccountRemainingLabel: String? = null,
+    toAccountRemainingLabel: String? = null,
 ) {
     val isTransfer = toAccountName?.isNotBlank() == true
 
@@ -230,6 +232,8 @@ fun TransactionItem(
                         toIcon = toAccountIcon,
                         toColor = toAccountColor,
                         toName = toAccountName,
+                        fromRemainingLabel = fromAccountRemainingLabel,
+                        toRemainingLabel = toAccountRemainingLabel,
                     )
                 } else {
                     // ── Title ──
@@ -249,6 +253,17 @@ fun TransactionItem(
                         accountColor = fromAccountColor,
                         accountName = fromAccountName,
                     )
+
+                    if (!fromAccountRemainingLabel.isNullOrBlank()) {
+                        Spacer(Modifier.height(EmTheme.spacing.xxs))
+                        EmText(
+                            text = fromAccountRemainingLabel,
+                            role = EmTextRole.Supporting,
+                            color = EmTextColor.Supporting,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 
@@ -378,6 +393,8 @@ private fun TransferAccountsRow(
     toIcon: String,
     toColor: String,
     toName: String,
+    fromRemainingLabel: String? = null,
+    toRemainingLabel: String? = null,
 ) {
     val fromTint = remember(fromColor) { Color(getColorValue(fromColor)) }
     val toTint = remember(toColor) { Color(getColorValue(toColor)) }
@@ -399,6 +416,16 @@ private fun TransferAccountsRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (!fromRemainingLabel.isNullOrBlank()) {
+                Spacer(Modifier.width(EmTheme.spacing.xs))
+                EmText(
+                    text = "· $fromRemainingLabel",
+                    role = EmTextRole.Supporting,
+                    color = EmTextColor.Supporting,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         // Arrow
@@ -425,6 +452,16 @@ private fun TransferAccountsRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (!toRemainingLabel.isNullOrBlank()) {
+                Spacer(Modifier.width(EmTheme.spacing.xs))
+                EmText(
+                    text = "· $toRemainingLabel",
+                    role = EmTextRole.Supporting,
+                    color = EmTextColor.Supporting,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

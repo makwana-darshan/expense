@@ -18,6 +18,8 @@ sealed class DashboardAction {
 
     data class PayCardBill(val account: AccountUiModel) : DashboardAction()
 
+    data class AddMoneyToAccount(val account: AccountUiModel) : DashboardAction()
+
     data object OpenAccountList : DashboardAction()
 
     /** "Fix" on the automatic-backup-failed banner. */
@@ -26,19 +28,11 @@ sealed class DashboardAction {
     /** "Later" on the banner: hides it for a few days, or until the next fix and failure. */
     data object SnoozeAutoBackupWarning : DashboardAction()
 
-    /** "View all" on the Upcoming card. */
-    data object OpenRecurringList : DashboardAction()
-
     /** People & debts card on Home. */
     data object OpenDebts : DashboardAction()
 
     /** From the empty People & debts card: record a first loan (lent or borrowed). */
     data class AddDebt(val kind: DebtEntryKind) : DashboardAction()
-
-    data class OpenRecurringEdit(val id: String) : DashboardAction()
-
-    /** Upcoming card's empty state: the add screen with Repeat set to Monthly. */
-    data object PlanRecurring : DashboardAction()
 
     // "Daily reminders are off" banner.
     data object ReminderBannerShown : DashboardAction()
@@ -71,6 +65,14 @@ sealed class DashboardAction {
 
     /** Close on the banner: hidden for [SHARE_BANNER_SNOOZE_DAYS] days. */
     data object DismissShareBanner : DashboardAction()
+
+    data object OpenNameEditor : DashboardAction()
+
+    data class UpdateNameInput(val value: String) : DashboardAction()
+
+    data object SaveUserName : DashboardAction()
+
+    data object DismissNameEditor : DashboardAction()
 }
 
 /** How long "close" hides the share banner. */

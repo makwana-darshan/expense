@@ -389,4 +389,18 @@ class AccountCreateViewModelTest : BaseCoroutineTest() {
             ExpenseManagerScreens.TransactionCreate(id = null, payCardAccountId = FAKE_ACCOUNT.id),
         )
     }
+
+    @Test
+    fun `saving an account trims leading and trailing spaces from name`() = runTest {
+        whenever(accountRepository.addAccount(any())).thenReturn(Resource.Success(true))
+        accountCreateViewModel.state.value.name.onValueChange?.invoke("  online  ")
+        accountCreateViewModel.state.value.amount.onValueChange?.invoke("500")
+
+        accountCreateViewModel.processAction(AccountCreateAction.Save)
+        advanceUntilIdle()
+
+        val captor = org.mockito.kotlin.argumentCaptor<com.darshanmakwana.expensemanager.core.model.Account>()
+        verify(accountRepository).addAccount(captor.capture())
+        Truth.assertThat(captor.firstValue.name).isEqualTo("online")
+    }
 }

@@ -23,7 +23,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -107,6 +109,15 @@ internal fun AccountListContentView(
                     onAction.invoke(AccountListAction.ClosePage)
                 },
                 actions = {
+                    if (state.accounts.size >= 2) {
+                        EmIconButton(
+                            icon = Icons.Rounded.SwapHoriz,
+                            contentDescription = stringResource(R.string.transfer_money),
+                            onClick = {
+                                onAction.invoke(AccountListAction.TransferMoney)
+                            },
+                        )
+                    }
                     if (state.showReOrder) {
                         EmIconButton(
                             icon = Icons.Rounded.SwapVert,
@@ -140,6 +151,9 @@ internal fun AccountListContentView(
             onPayBill = {
                 onAction.invoke(AccountListAction.PayBill(it))
             },
+            onAddMoney = {
+                onAction.invoke(AccountListAction.AddMoney(it))
+            },
         )
     }
 }
@@ -150,6 +164,7 @@ private fun AccountListScreenContent(
     onItemClick: ((AccountUiModel) -> Unit)?,
     modifier: Modifier = Modifier,
     onPayBill: ((AccountUiModel) -> Unit)? = null,
+    onAddMoney: ((AccountUiModel) -> Unit)? = null,
 ) {
     Box(modifier = modifier) {
         if (state.accounts.isEmpty()) {
@@ -203,28 +218,52 @@ private fun AccountListScreenContent(
                         trailingContent = {
                             AccountItemDefaults.ChevronTrailing()
                         },
-                        footerContent = if (account.type == AccountType.CREDIT && onPayBill != null) {
-                            {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(
-                                            horizontal = EmTheme.spacing.lg,
-                                            vertical = EmTheme.spacing.sm,
-                                        ),
-                                    horizontalArrangement = Arrangement.End,
-                                ) {
-                                    EmButton(
-                                        text = stringResource(R.string.pay_bill),
-                                        onClick = { onPayBill(account) },
-                                        variant = EmButtonVariant.Secondary,
-                                        size = EmButtonSize.Small,
-                                        leadingIcon = Icons.Rounded.CreditCard,
-                                    )
+                        footerContent = when {
+                            account.type == AccountType.CREDIT && onPayBill != null -> {
+                                {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(
+                                                horizontal = EmTheme.spacing.lg,
+                                                vertical = EmTheme.spacing.sm,
+                                            ),
+                                        horizontalArrangement = Arrangement.End,
+                                    ) {
+                                        EmButton(
+                                            text = stringResource(R.string.pay_bill),
+                                            onClick = { onPayBill(account) },
+                                            variant = EmButtonVariant.Secondary,
+                                            size = EmButtonSize.Small,
+                                            leadingIcon = Icons.Rounded.CreditCard,
+                                        )
+                                    }
                                 }
                             }
-                        } else {
-                            null
+
+                            account.type != AccountType.CREDIT && onAddMoney != null -> {
+                                {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(
+                                                horizontal = EmTheme.spacing.lg,
+                                                vertical = EmTheme.spacing.sm,
+                                            ),
+                                        horizontalArrangement = Arrangement.End,
+                                    ) {
+                                        EmButton(
+                                            text = stringResource(R.string.add_money),
+                                            onClick = { onAddMoney(account) },
+                                            variant = EmButtonVariant.Secondary,
+                                            size = EmButtonSize.Small,
+                                            leadingIcon = Icons.Rounded.Add,
+                                        )
+                                    }
+                                }
+                            }
+
+                            else -> null
                         },
                     )
                 }
@@ -326,6 +365,7 @@ fun DashBoardAccountItem(
     customImagePath: String? = null,
     onItemClick: (() -> Unit) = {},
     onPayBillClick: (() -> Unit)? = null,
+    onAddMoneyClick: (() -> Unit)? = null,
     reservePayBillSpace: Boolean = false,
 ) {
     val hasCreditLimit = !availableCreditLimit.isNullOrBlank()
@@ -410,6 +450,16 @@ fun DashBoardAccountItem(
                     variant = EmButtonVariant.Secondary,
                     size = EmButtonSize.Small,
                     leadingIcon = Icons.Rounded.CreditCard,
+                )
+            } else if (onAddMoneyClick != null) {
+                Spacer(Modifier.height(EmTheme.spacing.sm))
+                EmButton(
+                    text = stringResource(R.string.add_money),
+                    onClick = onAddMoneyClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = EmButtonVariant.Secondary,
+                    size = EmButtonSize.Small,
+                    leadingIcon = Icons.Rounded.Add,
                 )
             } else if (reservePayBillSpace) {
                 Spacer(Modifier.height(EmTheme.spacing.sm + 32.dp))

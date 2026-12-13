@@ -19,7 +19,7 @@ enum class DashboardSection {
 
     companion object {
         val DEFAULT_ORDER: List<DashboardSection> =
-            entries.filter { it != CATEGORIES && it != BUDGETS }
+            entries.filter { it != CATEGORIES && it != BUDGETS && it != UPCOMING }
 
         /**
          * The saved order, tolerant of change: unknown names (a section removed in a later
@@ -29,7 +29,9 @@ enum class DashboardSection {
         fun fromStored(names: List<String>?): List<DashboardSection> {
             if (names.isNullOrEmpty()) return DEFAULT_ORDER
             val saved = names.mapNotNull { name ->
-                entries.find { it.name == name && it != CATEGORIES && it != BUDGETS }
+                entries.find {
+                    it.name == name && it != CATEGORIES && it != BUDGETS && it != UPCOMING
+                }
             }.distinct()
             return saved + (DEFAULT_ORDER - saved.toSet())
         }

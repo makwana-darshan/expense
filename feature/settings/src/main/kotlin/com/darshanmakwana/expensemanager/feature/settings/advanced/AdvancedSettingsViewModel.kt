@@ -44,6 +44,10 @@ class AdvancedSettingsViewModel(
             _state.update { it.copy(isCompactSummary = compact) }
         }.launchIn(viewModelScope)
 
+        settingsRepository.getUserName().onEach { name ->
+            _state.update { it.copy(userName = name) }
+        }.launchIn(viewModelScope)
+
         getAllAccountsUseCase.invoke().onEach { accounts ->
             val accountId = settingsRepository.getDefaultAccount().firstOrNull()
             _state.update {
@@ -125,6 +129,23 @@ class AdvancedSettingsViewModel(
                     settingsRepository.setHomeSummaryCompact(newValue)
                     _state.update { it.copy(isCompactSummary = newValue) }
                     analyticsRepository.logSettingChanged("compact_summary", newValue.toString())
+                }
+
+                AdvancedSettingAction.OpenNameEditor -> _state.update {
+                    it.copy(showNameSheet = true, nameInput = it.userName.orEmpty())
+                }
+
+                is AdvancedSettingAction.UpdateNameInput -> _state.update {
+                    it.copy(nameInput = action.value)
+                }
+
+                AdvancedSettingAction.DismissNameEditor -> _state.update {
+                    it.copy(showNameSheet = false)
+                }
+
+                AdvancedSettingAction.SaveUserName -> {
+                    settingsRepository.setUserName(_state.value.nameInput)
+                    _state.update { it.copy(showNameSheet = false) }
                 }
             }
         }

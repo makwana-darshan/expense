@@ -33,4 +33,6 @@ data class TransactionUiItem(
      * the person's name. It moved money in an account but isn't spending or income.
      */
     val debtKind: DebtEntryKind? = null,
+    val fromAccountRemainingBalance: Amount? = null,
+    val toAccountRemainingBalance: Amount? = null,
 )

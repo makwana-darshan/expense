@@ -53,6 +53,10 @@ data class TransactionCreateState(
     val hasCreditCardAccount: Boolean = false,
     /** True when paying a credit card bill (Transfer from Online/Bank/Cash to a Credit Card). */
     val isCardBillPayment: Boolean = false,
+    /** Shown on Save for a new expense when >= 2 accounts exist so the user picks Cash/Online/Card. */
+    val showSaveAccountPrompt: Boolean = false,
+    /** Formatted amount shown in the Save account prompt subtitle (e.g. ₹110.0). */
+    val saveAccountPromptAmount: String = "",
 )
 
 enum class AccountSelection {

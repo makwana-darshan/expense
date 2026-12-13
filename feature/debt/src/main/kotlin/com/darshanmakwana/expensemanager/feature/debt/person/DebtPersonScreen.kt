@@ -54,6 +54,7 @@ import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.feature.debt.DebtStatus
 import com.darshanmakwana.expensemanager.feature.debt.PersonAvatar
 import com.darshanmakwana.expensemanager.feature.debt.R
+import com.darshanmakwana.expensemanager.feature.debt.accountShortLabelRes
 import com.darshanmakwana.expensemanager.feature.debt.color
 import com.darshanmakwana.expensemanager.feature.debt.labelRes
 import org.koin.compose.viewmodel.koinViewModel
@@ -117,14 +118,20 @@ private fun DebtPersonContent(state: DebtPersonState, onAction: (DebtPersonActio
                 bottom = EmTheme.spacing.xl,
             ),
         ) {
-            item { BalanceHeader(state = state, onAction = onAction) }
-            item {
+            item(key = "balance_header", contentType = "balance_header") {
+                BalanceHeader(state = state, onAction = onAction)
+            }
+            item(key = "history_header", contentType = "history_header") {
                 EmSectionHeader(
                     title = stringResource(R.string.debt_history),
                     modifier = Modifier.padding(top = EmTheme.spacing.xl, bottom = EmTheme.spacing.xs),
                 )
             }
-            itemsIndexed(state.entries, key = { _, row -> row.id }) { index, row ->
+            itemsIndexed(
+                items = state.entries,
+                key = { _, row -> row.id },
+                contentType = { _, _ -> "entry" },
+            ) { index, row ->
                 EmCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -180,11 +187,24 @@ private fun BalanceHeader(state: DebtPersonState, onAction: (DebtPersonAction) -
             }
             Spacer(modifier = Modifier.height(EmTheme.spacing.lg))
             if (state.status != DebtStatus.SETTLED) {
-                EmButton(
-                    text = stringResource(R.string.debt_settle_up),
-                    onClick = { onAction(DebtPersonAction.SettleUp) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val repayKind = if (state.status == DebtStatus.YOU_OWE) {
+                    DebtEntryKind.PAID
+                } else {
+                    DebtEntryKind.RECEIVED
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(EmTheme.spacing.sm)) {
+                    EmButton(
+                        text = stringResource(repayKind.labelRes()),
+                        onClick = { onAction(DebtPersonAction.AddEntry(repayKind)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    EmButton(
+                        text = stringResource(R.string.debt_settle_up),
+                        onClick = { onAction(DebtPersonAction.SettleUp) },
+                        modifier = Modifier.weight(1f),
+                        variant = EmButtonVariant.Secondary,
+                    )
+                }
                 Spacer(modifier = Modifier.height(EmTheme.spacing.sm))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(EmTheme.spacing.sm)) {
@@ -207,9 +227,12 @@ private fun BalanceHeader(state: DebtPersonState, onAction: (DebtPersonAction) -
 
 @Composable
 private fun EntryRow(row: DebtEntryRow, onClick: () -> Unit) {
+    val accountText = row.accountName?.let {
+        stringResource(row.kind.accountShortLabelRes(), it)
+    } ?: stringResource(R.string.debt_record_only)
     val details = listOfNotNull(
         row.date.toDisplayDate(),
-        row.accountName,
+        accountText,
         row.dueDate?.let { stringResource(R.string.debt_due_on, it.toDisplayDate()) },
     ).joinToString(" · ")
     Row(

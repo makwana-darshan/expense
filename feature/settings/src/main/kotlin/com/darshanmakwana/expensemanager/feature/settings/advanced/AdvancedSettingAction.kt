@@ -25,4 +25,12 @@ sealed class AdvancedSettingAction {
     data object ToggleCompactSummary : AdvancedSettingAction()
 
     data class SelectLandingPage(val page: LandingPage) : AdvancedSettingAction()
+
+    data object OpenNameEditor : AdvancedSettingAction()
+
+    data class UpdateNameInput(val value: String) : AdvancedSettingAction()
+
+    data object SaveUserName : AdvancedSettingAction()
+
+    data object DismissNameEditor : AdvancedSettingAction()
 }

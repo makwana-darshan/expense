@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="debt_title">People &amp; debts</string>
     <string name="debt_you_get">You\'ll get</string>
     <string name="debt_you_give">You\'ll give</string>
@@ -17,8 +17,16 @@
     <string name="debt_kind_borrowed">Borrowed</string>
     <string name="debt_kind_received">Got back</string>
     <string name="debt_kind_paid">Paid back</string>
+    <string name="debt_kind_lent_desc" tools:ignore="MissingTranslation">You gave them money — they owe you.</string>
+    <string name="debt_kind_borrowed_desc" tools:ignore="MissingTranslation">You took or are holding their money — you owe them.</string>
+    <string name="debt_kind_received_desc" tools:ignore="MissingTranslation">They returned money they owed you.</string>
+    <string name="debt_kind_paid_desc" tools:ignore="MissingTranslation">You returned money you owed them.</string>
     <string name="debt_account_from">From account</string>
     <string name="debt_account_into">Into account</string>
+    <string name="debt_account_from_short" tools:ignore="MissingTranslation">From %1$s</string>
+    <string name="debt_account_into_short" tools:ignore="MissingTranslation">Into %1$s</string>
+    <string name="debt_record_only" tools:ignore="MissingTranslation">Record only</string>
+    <string name="debt_no_accounts_hint" tools:ignore="MissingTranslation">No accounts found — this entry will be recorded without changing an account balance.</string>
     <string name="debt_move_money">Move money in an account</string>
     <string name="debt_move_money_message">Turn off to only record the debt, without changing any account balance.</string>
     <string name="debt_person">Person</string>
@@ -26,6 +34,9 @@
     <string name="debt_person_error">Enter a name</string>
     <string name="debt_amount">Amount</string>
     <string name="debt_amount_error">Enter an amount</string>
+    <string name="debt_open_balance_owes_you" tools:ignore="MissingTranslation">Open balance: owes you %1$s</string>
+    <string name="debt_open_balance_you_owe" tools:ignore="MissingTranslation">Open balance: you owe %1$s</string>
+    <string name="debt_use_full_amount" tools:ignore="MissingTranslation">Use full %1$s</string>
     <string name="debt_date">Date</string>
     <string name="debt_due_date">Due date (optional)</string>
     <string name="debt_clear_due">Remove due date</string>
@@ -51,4 +62,12 @@
     <string name="debt_more_options">More options</string>
     <string name="debt_owes_you_title">%1$s owes you</string>
     <string name="debt_you_owe_title">You owe %1$s</string>
+    <string name="debt_filter_all" tools:ignore="MissingTranslation">All</string>
+    <string name="debt_filter_get" tools:ignore="MissingTranslation">You\'ll get</string>
+    <string name="debt_filter_give" tools:ignore="MissingTranslation">You\'ll give</string>
+    <string name="debt_filter_settled" tools:ignore="MissingTranslation">Settled</string>
+    <string name="debt_search_people" tools:ignore="MissingTranslation">Search people</string>
+    <string name="debt_no_matches_title" tools:ignore="MissingTranslation">No matching people</string>
+    <string name="debt_no_matches_body" tools:ignore="MissingTranslation">Try a different name or filter.</string>
+    <string name="debt_clear_filter" tools:ignore="MissingTranslation">Show all</string>
 </resources>

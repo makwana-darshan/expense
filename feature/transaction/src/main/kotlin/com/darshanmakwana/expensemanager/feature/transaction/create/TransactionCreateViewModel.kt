@@ -126,14 +126,39 @@ class TransactionCreateViewModel(
             null
         }
 
+    private val initialType: TransactionType? =
+        if (savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank()) {
+            savedStateHandle.get<String>(ExpenseManagerArgsNames.INITIAL_TYPE)
+                ?.let { name -> TransactionType.entries.find { it.name == name } }
+        } else {
+            null
+        }
+
+    private val initialFromAccountId: String? =
+        if (savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank()) {
+            savedStateHandle.get<String>(ExpenseManagerArgsNames.FROM_ACCOUNT_ID)
+                ?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+
+    private val initialToAccountId: String? =
+        if (savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank()) {
+            savedStateHandle.get<String>(ExpenseManagerArgsNames.TO_ACCOUNT_ID)
+                ?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+
     private var cardBillInitialized = false
     private var lastAutoFilledCardDue: String? = null
     private var accountBalances: Map<String, Double> = emptyMap()
+    private var hasConfirmedExpenseAccount = false
 
     private val _event = Channel<TransactionCreateEvent>()
     val event = _event.receiveAsFlow()
 
-    private val transactionType = MutableStateFlow(TransactionType.EXPENSE)
+    private val transactionType = MutableStateFlow(initialType ?: TransactionType.EXPENSE)
 
     // Tracks whether both the accounts and categories flows have emitted their first value,
     // so we only populate an editing transaction once both are ready.
@@ -157,7 +182,7 @@ class TransactionCreateViewModel(
                 onValueChange = this::setNotes,
             ),
             dateTime = Clock.System.now(),
-            transactionType = TransactionType.EXPENSE,
+            transactionType = initialType ?: TransactionType.EXPENSE,
             currency = getDefaultCurrencyUseCase.invoke(),
             selectedCategory = defaultCategory,
             selectedFromAccount = defaultAccount,
@@ -175,6 +200,9 @@ class TransactionCreateViewModel(
             showDateSelection = false,
             accountSelection = AccountSelection.FROM_ACCOUNT,
             repeat = initialRepeat,
+            canScanReceipt = savedStateHandle.get<String>(ExpenseManagerArgsNames.ID).isNullOrBlank() &&
+                initialType != TransactionType.TRANSFER &&
+                initialPayCardAccountId == null,
         ),
     )
     var state = _state.asStateFlow()
@@ -298,8 +326,9 @@ class TransactionCreateViewModel(
         }
     }
 
-    // Frequent entries become chips on a new transaction. They're resolved against the live
-    // categories and accounts, so a pick whose category or account is gone is simply dropped.
+    // Frequent entries become chips on a new transaction, filtered to the active Income/Expense
+    // mode (hidden on Transfer / credit-card bill payment so expense picks don't appear there).
+    // They're resolved against live categories and accounts, so deleted items are dropped.
     private fun observeQuickPicks(
         savedStateHandle: SavedStateHandle,
         getAllCategoryUseCase: GetAllCategoryUseCase,
@@ -308,9 +337,14 @@ class TransactionCreateViewModel(
         combine(
             getFrequentTransactionsUseCase.invoke(),
             getAllCategoryUseCase.invoke(),
-            _state.map { it.accounts to it.currency }.distinctUntilChanged(),
-        ) { frequent, categories, (accounts, currency) ->
+            transactionType,
+            _state.map { Triple(it.accounts, it.currency, it.isCardBillPayment) }.distinctUntilChanged(),
+        ) { frequent, categories, activeType, (accounts, currency, isCardBill) ->
+            if (activeType.isTransfer() || isCardBill) {
+                return@combine emptyList()
+            }
             frequent.mapNotNull { entry ->
+                if (entry.type != activeType) return@mapNotNull null
                 val category = categories.find { it.id == entry.categoryId } ?: return@mapNotNull null
                 val account = accounts.find { it.id == entry.fromAccountId } ?: return@mapNotNull null
                 QuickPick(
@@ -425,8 +459,13 @@ class TransactionCreateViewModel(
                         nextAmount = current.amount.copy(value = formattedDue, valueError = false)
                     }
                 } else if (previousIds.isNullOrEmpty()) {
-                    from = preferredAccount
-                    to = firstOtherAccount(mappedAccounts, from.id) ?: from
+                    from = initialFromAccountId?.let { id -> mappedAccounts.find { it.id == id } }
+                        ?: preferredAccount
+                    to = initialToAccountId
+                        ?.let { id -> mappedAccounts.find { it.id == id } }
+                        ?.takeIf { it.id != from.id }
+                        ?: firstOtherAccount(mappedAccounts, from.id)
+                        ?: from
                 } else {
                     val refreshedFrom = mappedAccounts.find { it.id == current.selectedFromAccount.id }
                         ?: preferredAccount
@@ -450,6 +489,7 @@ class TransactionCreateViewModel(
                     hasCreditCardAccount = hasCreditCard,
                     transactionType = nextType,
                     isCardBillPayment = nextCardBill,
+                    canScanReceipt = editingTransaction == null && !nextType.isTransfer() && !nextCardBill,
                     amount = nextAmount,
                     showNumberPad = nextShowNumberPad,
                     selectedFromAccount = from,
@@ -616,6 +656,20 @@ class TransactionCreateViewModel(
             logSaveBlocked(BLOCKED_SAME_ACCOUNT)
             viewModelScope.launch {
                 _event.send(TransactionCreateEvent.ShowMessage(R.string.select_different_account))
+            }
+            return
+        }
+
+        if (shouldAskExpenseAccountBeforeSave(currentState)) {
+            val formattedAmount = getFormattedAmountUseCase.invoke(
+                amountValue,
+                currentState.currency,
+            ).amountString.orEmpty()
+            _state.update {
+                it.copy(
+                    showSaveAccountPrompt = true,
+                    saveAccountPromptAmount = formattedAmount,
+                )
             }
             return
         }
@@ -937,6 +991,7 @@ class TransactionCreateViewModel(
 
     private fun changeTransactionType(type: TransactionType) {
         journey?.touch(AddFormJourney.FIELD_TYPE)
+        hasConfirmedExpenseAccount = false
         transactionType.update { type }
         _state.update { current ->
             // Switching to Transfer with both sides on the same account would only fail on
@@ -953,6 +1008,7 @@ class TransactionCreateViewModel(
             current.copy(
                 transactionType = type,
                 isCardBillPayment = false,
+                canScanReceipt = editingTransaction == null && !type.isTransfer(),
                 notes = if (type.isTransfer()) current.notes.copy(valueError = false) else current.notes,
                 selectedToAccount = toAccount,
                 suggestedCategories = emptyList(),
@@ -963,7 +1019,12 @@ class TransactionCreateViewModel(
     private fun toggleCardBillPayment() {
         val current = _state.value
         if (current.isCardBillPayment) {
-            _state.update { it.copy(isCardBillPayment = false) }
+            _state.update {
+                it.copy(
+                    isCardBillPayment = false,
+                    canScanReceipt = editingTransaction == null && !it.transactionType.isTransfer(),
+                )
+            }
             return
         }
         val toCard = current.selectedToAccount.takeIf { it.type == AccountType.CREDIT }
@@ -989,6 +1050,7 @@ class TransactionCreateViewModel(
             it.copy(
                 transactionType = TransactionType.TRANSFER,
                 isCardBillPayment = true,
+                canScanReceipt = false,
                 selectedFromAccount = fromAccount,
                 selectedToAccount = toCard,
                 notes = it.notes.copy(valueError = false),
@@ -1111,10 +1173,13 @@ class TransactionCreateViewModel(
             is TransactionCreateAction.SelectAccount -> _state.update {
                 journey?.touch(AddFormJourney.FIELD_ACCOUNT)
                 when (it.accountSelection) {
-                    AccountSelection.FROM_ACCOUNT -> it.copy(
-                        selectedFromAccount = action.account,
-                        showAccountSelection = false,
-                    )
+                    AccountSelection.FROM_ACCOUNT -> {
+                        hasConfirmedExpenseAccount = true
+                        it.copy(
+                            selectedFromAccount = action.account,
+                            showAccountSelection = false,
+                        )
+                    }
 
                     AccountSelection.TO_ACCOUNT -> {
                         val isCardBill = it.isCardBillPayment && action.account.type == AccountType.CREDIT
@@ -1199,6 +1264,49 @@ class TransactionCreateViewModel(
             }
 
             TransactionCreateAction.ToggleCardBillPayment -> toggleCardBillPayment()
+
+            TransactionCreateAction.SwapTransferAccounts -> swapTransferAccounts()
+
+            is TransactionCreateAction.ConfirmSaveWithAccount -> confirmSaveWithAccount(action.account)
+
+            TransactionCreateAction.DismissSaveAccountPrompt -> _state.update {
+                it.copy(showSaveAccountPrompt = false)
+            }
+        }
+    }
+
+    private fun shouldAskExpenseAccountBeforeSave(state: TransactionCreateState): Boolean = editingTransaction == null &&
+        state.transactionType == TransactionType.EXPENSE &&
+        state.accounts.size >= 2 &&
+        !hasConfirmedExpenseAccount
+
+    private fun confirmSaveWithAccount(account: AccountUiModel) {
+        journey?.touch(AddFormJourney.FIELD_ACCOUNT)
+        hasConfirmedExpenseAccount = true
+        _state.update {
+            it.copy(
+                selectedFromAccount = account,
+                showSaveAccountPrompt = false,
+            )
+        }
+        save()
+    }
+
+    private fun swapTransferAccounts() {
+        _state.update { current ->
+            if (!current.transactionType.isTransfer() ||
+                current.selectedFromAccount.id == current.selectedToAccount.id
+            ) {
+                current
+            } else {
+                journey?.touch(AddFormJourney.FIELD_ACCOUNT)
+                current.copy(
+                    selectedFromAccount = current.selectedToAccount,
+                    selectedToAccount = current.selectedFromAccount,
+                    isCardBillPayment = current.selectedFromAccount.type == AccountType.CREDIT,
+                    canScanReceipt = false,
+                )
+            }
         }
     }
 

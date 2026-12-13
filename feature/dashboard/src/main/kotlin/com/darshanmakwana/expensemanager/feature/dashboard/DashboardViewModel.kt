@@ -6,7 +6,6 @@ import com.darshanmakwana.expensemanager.core.common.utils.AppShareLink
 import com.darshanmakwana.expensemanager.core.domain.usecase.account.GetAllAccountsUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.cloudsync.ObserveCloudSyncStateUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.debt.GetDebtTotalsUseCase
-import com.darshanmakwana.expensemanager.core.domain.usecase.recurring.GetUpcomingRecurringUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.filter.daterange.GetDateRangeUseCase
@@ -18,7 +17,6 @@ import com.darshanmakwana.expensemanager.core.foundation.AppCoroutineDispatchers
 import com.darshanmakwana.expensemanager.core.foundation.toLocalDateIn
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.ExpenseFlowState
-import com.darshanmakwana.expensemanager.core.model.RecurringFrequency
 import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.model.getAvailableCreditLimit
 import com.darshanmakwana.expensemanager.core.model.milliToDouble
@@ -41,8 +39,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,12 +56,11 @@ class DashboardViewModel(
     getAllAccountsUseCase: GetAllAccountsUseCase,
     appCoroutineDispatchers: AppCoroutineDispatchers,
     getDateRangeUseCase: GetDateRangeUseCase,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     private val appComposeNavigator: AppComposeNavigator,
     private val feedbackRepository: FeedbackRepository,
     private val analyticsRepository: AnalyticsRepository,
     private val autoBackupRepository: AutoBackupRepository,
-    getUpcomingRecurringUseCase: GetUpcomingRecurringUseCase,
     private val reminderTimeRepository: ReminderTimeRepository,
     private val updateReminderStatusUseCase: UpdateReminderStatusUseCase,
     private val notificationScheduler: NotificationScheduler,
@@ -86,11 +85,19 @@ class DashboardViewModel(
             }
             .launchIn(viewModelScope)
 
-        observeCloudSyncStateUseCase?.invoke()
+        val cloudSyncFlow = observeCloudSyncStateUseCase?.invoke()
+        cloudSyncFlow
             ?.onEach { syncState ->
                 _state.update { it.copy(cloudSyncState = syncState) }
             }
             ?.launchIn(viewModelScope)
+
+        combine(
+            settingsRepository.getUserName(),
+            cloudSyncFlow?.map { it.user?.displayName?.trim()?.takeIf { name -> name.isNotEmpty() } } ?: flowOf(null),
+        ) { savedName, cloudName -> savedName ?: cloudName }
+            .onEach { name -> _state.update { it.copy(userName = name) } }
+            .launchIn(viewModelScope)
 
         // "Automatic backup failed" banner. The snooze time is checked when settings change;
         // a snooze that ran out shows the banner again next time Home is created.
@@ -237,23 +244,6 @@ class DashboardViewModel(
         }.flowOn(appCoroutineDispatchers.computation)
             .launchIn(viewModelScope)
 
-        // Upcoming card. Rules and their totals don't depend on the selected period or filters.
-        combine(
-            getUpcomingRecurringUseCase.invoke(),
-            getCurrencyUseCase.invoke(),
-        ) { upcoming, currency ->
-            val format = { value: Double -> getFormattedAmountUseCase.invoke(value, currency).amountString.orEmpty() }
-            UpcomingUi(
-                items = upcoming.rules.take(MAX_UPCOMING_IN_LIST).map { UpcomingItemUi(it, format(it.amount)) },
-                expenseDue = upcoming.expenseDue.takeIf { it > 0.0 }?.let(format),
-                incomeDue = upcoming.incomeDue.takeIf { it > 0.0 }?.let(format),
-                windowDays = upcoming.windowDays,
-            )
-        }.onEach { upcoming ->
-            _state.update { it.copy(upcoming = upcoming) }
-        }.flowOn(appCoroutineDispatchers.computation)
-            .launchIn(viewModelScope)
-
         settingsRepository.getHomeSummaryCompact().onEach { compact ->
             _state.update { it.copy(isCompactSummary = compact) }
         }.launchIn(viewModelScope)
@@ -305,6 +295,14 @@ class DashboardViewModel(
                 ExpenseManagerScreens.TransactionCreate(
                     id = null,
                     payCardAccountId = action.account.id,
+                ),
+            )
+
+            is DashboardAction.AddMoneyToAccount -> appComposeNavigator.navigate(
+                ExpenseManagerScreens.TransactionCreate(
+                    id = null,
+                    initialType = TransactionType.INCOME.name,
+                    fromAccountId = action.account.id,
                 ),
             )
 
@@ -398,20 +396,10 @@ class DashboardViewModel(
                 )
             }
 
-            DashboardAction.OpenRecurringList ->
-                appComposeNavigator.navigate(ExpenseManagerScreens.RecurringTransactions)
-
             DashboardAction.OpenDebts -> appComposeNavigator.navigate(ExpenseManagerScreens.DebtList)
 
             is DashboardAction.AddDebt -> appComposeNavigator.navigate(
                 ExpenseManagerScreens.DebtEntry(kind = action.kind.name),
-            )
-
-            is DashboardAction.OpenRecurringEdit ->
-                appComposeNavigator.navigate(ExpenseManagerScreens.RecurringTransactionEdit(action.id))
-
-            DashboardAction.PlanRecurring -> appComposeNavigator.navigate(
-                ExpenseManagerScreens.TransactionCreate(id = null, repeat = RecurringFrequency.MONTHLY.name),
             )
 
             DashboardAction.SnoozeAutoBackupWarning -> viewModelScope.launch {
@@ -419,12 +407,28 @@ class DashboardViewModel(
                     System.currentTimeMillis() + AutoBackupRepository.WARNING_SNOOZE_MILLIS,
                 )
             }
+
+            DashboardAction.OpenNameEditor -> _state.update {
+                it.copy(showNameSheet = true, nameInput = it.userName.orEmpty())
+            }
+
+            is DashboardAction.UpdateNameInput -> _state.update {
+                it.copy(nameInput = action.value)
+            }
+
+            DashboardAction.DismissNameEditor -> _state.update {
+                it.copy(showNameSheet = false)
+            }
+
+            DashboardAction.SaveUserName -> viewModelScope.launch {
+                settingsRepository.setUserName(_state.value.nameInput)
+                _state.update { it.copy(showNameSheet = false) }
+            }
         }
     }
 
     companion object {
         private const val MAX_TRANSACTIONS_IN_LIST = 5
-        private const val MAX_UPCOMING_IN_LIST = 3
         private const val REMINDER_BANNER_SOURCE = "home_banner"
         const val REMINDER_METHOD_DIALOG = "dialog"
         const val REMINDER_METHOD_SETTINGS = "settings"

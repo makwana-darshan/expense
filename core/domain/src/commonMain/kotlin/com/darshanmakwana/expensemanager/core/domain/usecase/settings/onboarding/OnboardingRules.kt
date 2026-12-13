@@ -50,7 +50,7 @@ object OnboardingRules {
             when (it) {
                 OnboardingGoal.TRACK -> DashboardSection.TRANSACTIONS
                 OnboardingGoal.BUDGET -> null
-                OnboardingGoal.BILLS -> DashboardSection.UPCOMING
+                OnboardingGoal.BILLS -> null
                 OnboardingGoal.DEBTS -> DashboardSection.DEBTS
                 OnboardingGoal.BACKUP -> null
             }

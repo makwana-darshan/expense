@@ -216,4 +216,27 @@ class MainViewModelTest : BaseCoroutineTest() {
     }
 
     // endregion
+
+    // region app-open greeting
+
+    @Test
+    fun greetingIsArmedOnLaunchAndRearmedAfterGracePeriod() {
+        val viewModel = viewModel()
+        Truth.assertThat(viewModel.pendingAppOpenGreeting.value).isTrue()
+
+        viewModel.onAppOpenGreetingHandled()
+        Truth.assertThat(viewModel.pendingAppOpenGreeting.value).isFalse()
+
+        // Quick return from share sheet / picker does not re-arm the greeting.
+        viewModel.onAppBackgrounded(now = 1_000L)
+        viewModel.onAppForegrounded(now = 1_000L + MainViewModel.OPEN_GRACE_MS - 1)
+        Truth.assertThat(viewModel.pendingAppOpenGreeting.value).isFalse()
+
+        // Returning after OPEN_GRACE_MS re-arms the greeting.
+        viewModel.onAppBackgrounded(now = 50_000L)
+        viewModel.onAppForegrounded(now = 50_000L + MainViewModel.OPEN_GRACE_MS)
+        Truth.assertThat(viewModel.pendingAppOpenGreeting.value).isTrue()
+    }
+
+    // endregion
 }

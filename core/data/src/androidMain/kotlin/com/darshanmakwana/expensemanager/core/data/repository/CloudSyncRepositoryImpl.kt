@@ -519,14 +519,17 @@ class CloudSyncRepositoryImpl(
                 ).await()
                 cloudSyncDataStore.clearAccountDelta(accountId, delta)
             } catch (e: FirebaseFirestoreException) {
-                if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) {
+                val missingRemote = e.code == FirebaseFirestoreException.Code.NOT_FOUND ||
+                    (
+                        e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED &&
+                            !remoteDocumentExists(uid, COL_ACCOUNTS, accountId)
+                    )
+                if (missingRemote) {
                     // Account not yet in Firestore; upload full entity (already has updated balance).
-                    if (pushUpsertDocument(uid, COL_ACCOUNTS, accountId, now)) {
-                        cloudSyncDataStore.clearAccountDelta(accountId, delta)
-                    } else {
-                        cloudSyncDataStore.clearAccountDelta(accountId, delta)
-                    }
+                    pushUpsertDocument(uid, COL_ACCOUNTS, accountId, now)
+                    cloudSyncDataStore.clearAccountDelta(accountId, delta)
                 } else {
+                    Log.w(TAG, "Account delta update failed for $accountId", e)
                     throw e
                 }
             }
@@ -595,12 +598,32 @@ class CloudSyncRepositoryImpl(
                 ),
             ).await()
         } catch (e: FirebaseFirestoreException) {
-            if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) {
-                // Never existed remotely (created & deleted locally while offline).
+            val missingRemote = e.code == FirebaseFirestoreException.Code.NOT_FOUND ||
+                (
+                    e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED &&
+                        !remoteDocumentExists(uid, collection, id)
+                )
+            if (missingRemote) {
+                // Never existed remotely (created & deleted locally before upload).
                 return
             }
+            Log.w(TAG, "pushDeleteTombstone failed for $collection/$id", e)
             throw e
         }
+    }
+
+    private suspend fun remoteDocumentExists(
+        uid: String,
+        collection: String,
+        id: String,
+    ): Boolean {
+        return firestore.pipeline()
+            .documents("${userCollectionPath(uid, collection)}/$id")
+            .limit(1)
+            .execute()
+            .await()
+            .results
+            .isNotEmpty()
     }
 
     private suspend fun writeDocumentRespectingImmutables(

@@ -6,11 +6,28 @@ import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.WavingHand
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,33 +36,50 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomSheet
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmFab
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmIcon
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmIconButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmNavigationBar
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmNavigationBarItem
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmScaffold
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmText
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextColor
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextField
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextRole
+import com.darshanmakwana.expensemanager.core.designsystem.theme.EmTheme
 import com.darshanmakwana.expensemanager.core.designsystem.utils.BackHandler
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.ActivityComponentProvider
 import com.darshanmakwana.expensemanager.feature.account.create.AccountCreateScreen
 import com.darshanmakwana.expensemanager.feature.account.list.AccountListScreen
 import com.darshanmakwana.expensemanager.feature.account.reorder.AccountReOrderScreen
-import com.darshanmakwana.expensemanager.feature.analysis.AnalysisScreen
 import com.darshanmakwana.expensemanager.feature.budget.create.BudgetCreateScreen
 import com.darshanmakwana.expensemanager.feature.budget.details.BudgetDetailScreen
 import com.darshanmakwana.expensemanager.feature.budget.list.BudgetListScreen
 import com.darshanmakwana.expensemanager.feature.currency.CurrencyCustomiseScreen
 import com.darshanmakwana.expensemanager.feature.dashboard.DashboardScreen
+import com.darshanmakwana.expensemanager.feature.dashboard.R as DashboardR
+import com.darshanmakwana.expensemanager.feature.dashboard.currentGreetingPeriod
 import com.darshanmakwana.expensemanager.feature.dashboard.customise.DashboardReOrderScreen
 import com.darshanmakwana.expensemanager.feature.dashboard.notifications.NotificationCentreScreen
 import com.darshanmakwana.expensemanager.feature.debt.entry.DebtEntryScreen
@@ -63,6 +97,7 @@ import com.darshanmakwana.expensemanager.feature.transaction.create.TransactionC
 import com.darshanmakwana.expensemanager.feature.transaction.list.TransactionListScreen
 import com.darshanmakwana.expensemanager.feature.transaction.recurring.RecurringTransactionsScreen
 import com.darshanmakwana.expensemanager.feature.transaction.recurring.edit.RecurringTransactionEditScreen
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -70,20 +105,31 @@ fun HomePageNavHostContainer(
     backupRepository: ActivityComponentProvider,
     navHostController: NavHostController,
     landingScreen: ExpenseManagerScreens,
+    pendingAppOpenGreeting: Boolean = false,
+    onAppOpenGreetingHandled: () -> Unit = {},
 ) {
     NavHost(
         navController = navHostController,
         startDestination = landingScreen,
     ) {
-        this.expenseManagerNavigation(backupRepository)
+        this.expenseManagerNavigation(
+            componentProvider = backupRepository,
+            pendingAppOpenGreeting = pendingAppOpenGreeting,
+            onAppOpenGreetingHandled = onAppOpenGreetingHandled,
+        )
     }
 }
 
 fun NavGraphBuilder.expenseManagerNavigation(
     componentProvider: ActivityComponentProvider,
+    pendingAppOpenGreeting: Boolean = false,
+    onAppOpenGreetingHandled: () -> Unit = {},
 ) {
     composable<ExpenseManagerScreens.Home> {
-        HomeScreen()
+        HomeScreen(
+            pendingAppOpenGreeting = pendingAppOpenGreeting,
+            onAppOpenGreetingHandled = onAppOpenGreetingHandled,
+        )
     }
     composable<ExpenseManagerScreens.AutoBackupScreen> {
         AutoBackupScreen()
@@ -130,9 +176,6 @@ fun NavGraphBuilder.expenseManagerNavigation(
     composable<ExpenseManagerScreens.BudgetDetails> {
         BudgetDetailScreen()
     }
-    composable<ExpenseManagerScreens.AnalysisScreen> {
-        AnalysisScreen()
-    }
     composable<ExpenseManagerScreens.Settings> {
         SettingsScreen(
             shareRepository = componentProvider.getShareRepository(),
@@ -165,12 +208,15 @@ fun NavGraphBuilder.expenseManagerNavigation(
 
 @Composable
 fun HomeScreen(
+    pendingAppOpenGreeting: Boolean = false,
+    onAppOpenGreetingHandled: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val context = LocalActivity.current
 
     val homeScreenBottomBarItems by viewModel.homeScreenBottomBarItems.collectAsStateWithLifecycle()
     val landingTab by viewModel.landingTab.collectAsStateWithLifecycle()
+    val greetingState by viewModel.greetingState.collectAsStateWithLifecycle()
 
     val appContext = LocalContext.current
 
@@ -212,6 +258,31 @@ fun HomeScreen(
         if (firstSavePending && canNotify) viewModel.onFirstSaveNothingToAsk()
     }
 
+    var showGreetingBanner by remember { mutableStateOf(false) }
+    var greetingBannerName by remember { mutableStateOf<String?>(null) }
+    var showNamePrompt by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingAppOpenGreeting, greetingState, shouldOfferReminderPrimer) {
+        if (!pendingAppOpenGreeting || !greetingState.loaded) return@LaunchedEffect
+        val name = greetingState.userName
+        if (name != null) {
+            greetingBannerName = name
+            showGreetingBanner = true
+            onAppOpenGreetingHandled()
+        } else if (greetingState.needsNamePrompt && !shouldOfferReminderPrimer) {
+            showNamePrompt = true
+        } else if (!greetingState.needsNamePrompt) {
+            onAppOpenGreetingHandled()
+        }
+    }
+
+    LaunchedEffect(showGreetingBanner, greetingBannerName) {
+        if (showGreetingBanner) {
+            delay(3_500L)
+            showGreetingBanner = false
+        }
+    }
+
     if (shouldOfferReminderPrimer && !canNotify) {
         LaunchedEffect(Unit) { viewModel.onReminderPrimerShown() }
         ReminderPrimerSheet(
@@ -220,6 +291,26 @@ fun HomeScreen(
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             },
             onNotNow = viewModel::onReminderPrimerDismissed,
+        )
+    } else if (showNamePrompt) {
+        WelcomeNameSheet(
+            onSave = { enteredName ->
+                val trimmed = enteredName.trim()
+                if (trimmed.isNotEmpty()) {
+                    viewModel.saveUserName(trimmed)
+                    greetingBannerName = trimmed
+                    showGreetingBanner = true
+                } else {
+                    viewModel.skipUserNamePrompt()
+                }
+                showNamePrompt = false
+                onAppOpenGreetingHandled()
+            },
+            onSkip = {
+                viewModel.skipUserNamePrompt()
+                showNamePrompt = false
+                onAppOpenGreetingHandled()
+            },
         )
     }
 
@@ -249,14 +340,11 @@ fun HomeScreen(
         },
         floatingActionButton = {
             // One "add transaction" button above the bar, bottom-right where people expect it.
-            // Analysis has nothing to add and its charts run to the bottom, so it's left out.
-            if (homeScreenBottomBarItems != HomeScreenBottomBarItems.Analysis) {
-                EmFab(
-                    icon = Icons.Rounded.Add,
-                    contentDescription = stringResource(TransactionR.string.add_transaction),
-                    onClick = viewModel::openAddTransaction,
-                )
-            }
+            EmFab(
+                icon = Icons.Rounded.Add,
+                contentDescription = stringResource(TransactionR.string.add_transaction),
+                onClick = viewModel::openAddTransaction,
+            )
         },
     ) { paddingValues ->
         val visitedTabs = remember { java.util.EnumSet.noneOf(HomeScreenBottomBarItems::class.java) }
@@ -277,10 +365,6 @@ fun HomeScreen(
                                     DashboardScreen()
                                 }
 
-                                HomeScreenBottomBarItems.Analysis -> {
-                                    AnalysisScreen()
-                                }
-
                                 HomeScreenBottomBarItems.Transaction -> {
                                     TransactionListScreen(
                                         showAddButton = false,
@@ -292,6 +376,119 @@ fun HomeScreen(
                     }
                 }
             }
+
+            AnimatedVisibility(
+                visible = showGreetingBanner && greetingBannerName != null,
+                enter = fadeIn() + slideInVertically { -it },
+                exit = fadeOut() + slideOutVertically { -it },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.sm),
+            ) {
+                greetingBannerName?.let { name ->
+                    AppOpenGreetingBanner(
+                        name = name,
+                        onDismiss = { showGreetingBanner = false },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppOpenGreetingBanner(
+    name: String,
+    onDismiss: () -> Unit,
+) {
+    val greeting = stringResource(id = currentGreetingPeriod().labelRes)
+    EmCard(
+        variant = EmCardVariant.Highlight,
+        onClick = onDismiss,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = EmTheme.spacing.lg,
+                    end = EmTheme.spacing.xs,
+                    top = EmTheme.spacing.sm,
+                    bottom = EmTheme.spacing.sm,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EmIcon(
+                icon = Icons.Outlined.WavingHand,
+                contentDescription = null,
+                tint = EmTheme.colors.scheme.primary,
+            )
+            Spacer(modifier = Modifier.width(EmTheme.spacing.md))
+            EmText(
+                text = stringResource(id = DashboardR.string.greeting_with_name, greeting, name),
+                role = EmTextRole.SectionTitle,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            EmIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(id = com.darshanmakwana.expensemanager.R.string.cancel),
+                onClick = onDismiss,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeNameSheet(
+    onSave: (String) -> Unit,
+    onSkip: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    EmBottomSheet(
+        onDismissRequest = onSkip,
+        title = stringResource(id = DashboardR.string.user_name_prompt_title),
+        actions = {
+            EmButton(
+                text = stringResource(id = DashboardR.string.user_name_skip),
+                onClick = onSkip,
+                variant = EmButtonVariant.Secondary,
+                size = EmButtonSize.Medium,
+                modifier = Modifier.weight(1f),
+            )
+            EmButton(
+                text = stringResource(id = DashboardR.string.user_name_save),
+                onClick = { onSave(name) },
+                enabled = name.isNotBlank(),
+                size = EmButtonSize.Medium,
+                modifier = Modifier.weight(1f),
+            )
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.md)) {
+            EmText(
+                text = stringResource(id = DashboardR.string.user_name_prompt_subtitle),
+                color = EmTextColor.Supporting,
+            )
+            EmTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = stringResource(id = DashboardR.string.user_name_label),
+                placeholder = stringResource(id = DashboardR.string.user_name_placeholder),
+                leadingIcon = Icons.Outlined.Person,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (name.isNotBlank()) onSave(name)
+                    },
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

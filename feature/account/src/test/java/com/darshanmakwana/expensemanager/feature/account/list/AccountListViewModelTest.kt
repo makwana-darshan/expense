@@ -8,6 +8,7 @@ import com.darshanmakwana.expensemanager.core.model.Account
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.Amount
 import com.darshanmakwana.expensemanager.core.model.Currency
+import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.model.isCredit
 import com.darshanmakwana.expensemanager.core.model.isRegular
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
@@ -167,5 +168,40 @@ class AccountListViewModelTest : BaseCoroutineTest() {
         verify(appComposeNavigator, times(1)).navigate(
             ExpenseManagerScreens.TransactionCreate(id = null, payCardAccountId = card.id),
         )
+    }
+
+    @Test
+    fun checkAddMoneyNavigation() = runTest {
+        val account = getRandomAccountUiModel(1).first()
+        accountListViewModel.processAction(AccountListAction.AddMoney(account))
+        verify(appComposeNavigator, times(1)).navigate(
+            ExpenseManagerScreens.TransactionCreate(
+                id = null,
+                initialType = TransactionType.INCOME.name,
+                fromAccountId = account.id,
+            ),
+        )
+    }
+
+    @Test
+    fun checkTransferMoneyNavigationPrefersCashAndOtherAccount() = runTest {
+        val online = getAccountData(1, AccountType.REGULAR, 500.0, 0.0).copy(id = "online", name = "online")
+        val cash = getAccountData(2, AccountType.REGULAR, 200.0, 0.0).copy(id = "cash", name = "Cash")
+        accountFlow.value = listOf(online, cash)
+
+        accountListViewModel.state.test {
+            awaitItem()
+            awaitItem()
+            accountListViewModel.processAction(AccountListAction.TransferMoney)
+            verify(appComposeNavigator, times(1)).navigate(
+                ExpenseManagerScreens.TransactionCreate(
+                    id = null,
+                    initialType = TransactionType.TRANSFER.name,
+                    fromAccountId = "cash",
+                    toAccountId = "online",
+                ),
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

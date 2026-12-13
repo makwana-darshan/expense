@@ -134,4 +134,16 @@
     <string name="home_cloud_sync_syncing" tools:ignore="MissingTranslation">Syncing data</string>
     <string name="home_cloud_sync_active" tools:ignore="MissingTranslation">Cloud sync active</string>
     <string name="home_cloud_sync_error" tools:ignore="MissingTranslation">Cloud sync paused</string>
+    <string name="greeting_morning" tools:ignore="MissingTranslation">Good morning</string>
+    <string name="greeting_afternoon" tools:ignore="MissingTranslation">Good afternoon</string>
+    <string name="greeting_evening" tools:ignore="MissingTranslation">Good evening</string>
+    <string name="greeting_welcome" tools:ignore="MissingTranslation">Welcome back</string>
+    <string name="greeting_with_name" tools:ignore="MissingTranslation">%1$s, %2$s!</string>
+    <string name="user_name_sheet_title" tools:ignore="MissingTranslation">Your name</string>
+    <string name="user_name_prompt_title" tools:ignore="MissingTranslation">What\'s your name?</string>
+    <string name="user_name_prompt_subtitle" tools:ignore="MissingTranslation">Shown at the top of Home and in your greeting when you open the app.</string>
+    <string name="user_name_label" tools:ignore="MissingTranslation">Name</string>
+    <string name="user_name_placeholder" tools:ignore="MissingTranslation">Enter your name</string>
+    <string name="user_name_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="user_name_skip" tools:ignore="MissingTranslation">Skip</string>
 </resources>

@@ -80,4 +80,12 @@ sealed class TransactionCreateAction {
 
     /** Toggles Credit Card bill payment mode (Transfer from Online/Cash -> Credit Card). */
     data object ToggleCardBillPayment : TransactionCreateAction()
+
+    /** Swaps From Account and To Account when logging a transfer. */
+    data object SwapTransferAccounts : TransactionCreateAction()
+
+    /** Confirms the account (e.g. Cash, Online, Card) when saving a new expense. */
+    data class ConfirmSaveWithAccount(val account: AccountUiModel) : TransactionCreateAction()
+
+    data object DismissSaveAccountPrompt : TransactionCreateAction()
 }

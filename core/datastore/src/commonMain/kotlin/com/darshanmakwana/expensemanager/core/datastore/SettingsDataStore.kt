@@ -150,6 +150,28 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         preferences[KEY_AUTO_OPEN_CALCULATOR] ?: true
     }
 
+    suspend fun setUserName(name: String?) = dataStore.edit { preferences ->
+        val trimmed = name?.trim()?.takeIf { it.isNotEmpty() }
+        if (trimmed == null) {
+            preferences.remove(KEY_USER_NAME)
+        } else {
+            preferences[KEY_USER_NAME] = trimmed
+            preferences[KEY_USER_NAME_PROMPTED] = true
+        }
+    }
+
+    fun getUserName(): Flow<String?> = dataStore.data.map { preferences ->
+        preferences[KEY_USER_NAME]?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    suspend fun setUserNamePrompted(prompted: Boolean) = dataStore.edit { preferences ->
+        preferences[KEY_USER_NAME_PROMPTED] = prompted
+    }
+
+    fun isUserNamePrompted(): Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[KEY_USER_NAME_PROMPTED] ?: false
+    }
+
     companion object {
         private val KEY_IS_PRELOAD = booleanPreferencesKey("is_preloaded")
         private val KEY_IS_ON_BOARDING_COMPLETED = booleanPreferencesKey("is_on_boarding_completed")
@@ -169,5 +191,7 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         private val KEY_APP_LOCK_BIOMETRIC_ENABLED = booleanPreferencesKey("app_lock_biometric_enabled")
         private val KEY_BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
         private val KEY_AUTO_OPEN_CALCULATOR = booleanPreferencesKey("auto_open_calculator")
+        private val KEY_USER_NAME = stringPreferencesKey("user_name")
+        private val KEY_USER_NAME_PROMPTED = booleanPreferencesKey("user_name_prompted")
     }
 }

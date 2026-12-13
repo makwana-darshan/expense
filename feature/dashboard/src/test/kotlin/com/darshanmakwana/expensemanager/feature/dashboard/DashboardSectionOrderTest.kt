@@ -14,33 +14,34 @@ import org.junit.Test
 class DashboardSectionOrderTest {
 
     @Test
-    fun `nothing saved gives the default order without categories or budgets`() {
+    fun `nothing saved gives the default order without categories, budgets, or upcoming`() {
         assertThat(DashboardSection.fromStored(null)).isEqualTo(DashboardSection.DEFAULT_ORDER)
         assertThat(DashboardSection.fromStored(emptyList())).isEqualTo(DashboardSection.DEFAULT_ORDER)
         assertThat(DashboardSection.DEFAULT_ORDER).doesNotContain(CATEGORIES)
         assertThat(DashboardSection.DEFAULT_ORDER).doesNotContain(BUDGETS)
+        assertThat(DashboardSection.DEFAULT_ORDER).doesNotContain(UPCOMING)
     }
 
     @Test
-    fun `a saved order is kept without categories or budgets`() {
-        val saved = listOf(DEBTS, UPCOMING, TRANSACTIONS, SUMMARY, ACCOUNTS)
+    fun `a saved order is kept without categories, budgets, or upcoming`() {
+        val saved = listOf(DEBTS, TRANSACTIONS, SUMMARY, ACCOUNTS)
 
-        assertThat(DashboardSection.fromStored((saved + CATEGORIES + BUDGETS).map { it.name })).isEqualTo(saved)
+        assertThat(DashboardSection.fromStored((saved + CATEGORIES + BUDGETS + UPCOMING).map { it.name })).isEqualTo(saved)
     }
 
     @Test
     fun `unknown and duplicate names are dropped and missing sections are added at the end`() {
-        // Saved by an older version that had no Upcoming card, plus sections since removed.
-        val stored = listOf("UPCOMING", "OLD_SECTION", "CATEGORIES", "BUDGETS", "SUMMARY", "UPCOMING")
+        // Saved by an older version with duplicate entries and sections since removed.
+        val stored = listOf("UPCOMING", "OLD_SECTION", "CATEGORIES", "BUDGETS", "SUMMARY", "SUMMARY")
 
         assertThat(DashboardSection.fromStored(stored))
-            .containsExactly(UPCOMING, SUMMARY, ACCOUNTS, TRANSACTIONS, DEBTS)
+            .containsExactly(SUMMARY, ACCOUNTS, TRANSACTIONS, DEBTS)
             .inOrder()
     }
 
     @Test
     fun `an order saved before debts could be moved puts debts last`() {
-        val saved = listOf(UPCOMING, TRANSACTIONS, SUMMARY, ACCOUNTS)
+        val saved = listOf(TRANSACTIONS, SUMMARY, ACCOUNTS)
 
         assertThat(DashboardSection.fromStored(saved.map { it.name })).isEqualTo(saved + DEBTS)
     }

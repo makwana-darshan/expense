@@ -139,4 +139,8 @@
     <string name="to_credit_card" tools:ignore="MissingTranslation">Credit card (Credited)</string>
     <string name="card_bill_transfer_summary" tools:ignore="MissingTranslation">Debits %1$s · Credits %2$s</string>
     <string name="card_bill_title_hint" tools:ignore="MissingTranslation">e.g. Card bill payment</string>
+    <string name="swap_accounts" tools:ignore="MissingTranslation">Swap</string>
+    <string name="expense_account_prompt_title" tools:ignore="MissingTranslation">Which account did you use?</string>
+    <string name="expense_account_prompt_subtitle" tools:ignore="MissingTranslation">Tap an account to save %1$s · %2$s</string>
+    <string name="remaining_balance" tools:ignore="MissingTranslation">Remaining: %1$s</string>
 </resources>

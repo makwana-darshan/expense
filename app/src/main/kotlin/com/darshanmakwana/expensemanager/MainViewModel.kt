@@ -135,6 +135,14 @@ class MainViewModel(
         _pendingOpenAutoBackup.value = false
     }
 
+    // Greeting shown once per cold start or when returning after being away for OPEN_GRACE_MS.
+    private val _pendingAppOpenGreeting = MutableStateFlow(true)
+    val pendingAppOpenGreeting = _pendingAppOpenGreeting.asStateFlow()
+
+    fun onAppOpenGreetingHandled() {
+        _pendingAppOpenGreeting.value = false
+    }
+
     fun onAuthenticationSuccess() {
         _pinInput.value = ""
         _pinError.value = false
@@ -169,11 +177,13 @@ class MainViewModel(
 
     // elapsedRealtime when the app last left the foreground while unlocked.
     private var backgroundedAt: Long? = null
+    private var greetingBackgroundedAt: Long? = null
     private var wasBackgroundedForSync = false
 
     /** Called from Activity.onStop (not for configuration changes). */
     fun onAppBackgrounded(now: Long) {
         wasBackgroundedForSync = true
+        greetingBackgroundedAt = now
         if (_isAuthenticated.value) {
             backgroundedAt = now
         }
@@ -187,6 +197,11 @@ class MainViewModel(
         if (wasBackgroundedForSync) {
             wasBackgroundedForSync = false
             syncCloudOnAppOpenUseCase?.invoke()
+        }
+        val pausedAt = greetingBackgroundedAt
+        greetingBackgroundedAt = null
+        if (pausedAt != null && now - pausedAt >= OPEN_GRACE_MS) {
+            _pendingAppOpenGreeting.value = true
         }
         val leftAt = backgroundedAt ?: return
         backgroundedAt = null

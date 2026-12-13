@@ -20,7 +20,6 @@ val DashboardViewModelModule = module {
             feedbackRepository = get(),
             analyticsRepository = get(),
             autoBackupRepository = get(),
-            getUpcomingRecurringUseCase = get(),
             reminderTimeRepository = get(),
             updateReminderStatusUseCase = get(),
             notificationScheduler = get(),

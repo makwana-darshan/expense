@@ -285,6 +285,61 @@ class TransactionRepositoryImplTest : BaseCoroutineTest() {
         }
     }
 
+    @Test
+    fun filteredTransactionsIncludeIncomingTransfersForToAccount() = runTest {
+        setupBasicAppData()
+        val cashExpense = FAKE_EXPENSE_TRANSACTION.copy(
+            id = "e-cash",
+            fromAccountId = FAKE_ACCOUNT.id,
+            toAccountId = null,
+            type = TransactionType.EXPENSE,
+            createdOn = Instant.fromEpochMilliseconds(1_000_000L),
+        )
+        val cashToOnlineTransfer = FAKE_TRANSFER_TRANSACTION.copy(
+            id = "t-cash-to-online",
+            fromAccountId = FAKE_ACCOUNT.id,
+            toAccountId = FAKE_SECOND_ACCOUNT.id,
+            type = TransactionType.TRANSFER,
+            createdOn = Instant.fromEpochMilliseconds(2_000_000L),
+        )
+        val onlineExpense = FAKE_EXPENSE_TRANSACTION.copy(
+            id = "e-online",
+            fromAccountId = FAKE_SECOND_ACCOUNT.id,
+            toAccountId = null,
+            type = TransactionType.EXPENSE,
+            createdOn = Instant.fromEpochMilliseconds(3_000_000L),
+        )
+        listOf(cashExpense, cashToOnlineTransfer, onlineExpense).forEach {
+            insertTransactionAndAssert(it)
+        }
+
+        val allTypes = TransactionType.entries.map { it.ordinal }
+        val accounts = listOf(FAKE_SECOND_ACCOUNT.id)
+        val categories = listOf(FAKE_CATEGORY.id)
+
+        transactionRepository.getAllFilteredTransaction(
+            accounts = accounts,
+            categories = categories,
+            transactionType = allTypes,
+        ).test {
+            val ids = awaitItem().orEmpty().map { it.id }
+            Truth.assertThat(ids).containsExactly("e-online", "t-cash-to-online").inOrder()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        transactionRepository.getFilteredTransaction(
+            accounts = accounts,
+            categories = categories,
+            transactionType = allTypes,
+            startDate = 0L,
+            endDate = 86_400_000L,
+        ).test {
+            val ids = awaitItem().orEmpty().map { it.id }
+            Truth.assertThat(ids).containsExactly("e-online", "t-cash-to-online").inOrder()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     private suspend fun setupBasicAppData() {
         accountDao.insert(FAKE_ACCOUNT.toEntityModel())
         accountDao.insert(FAKE_SECOND_ACCOUNT.toEntityModel())

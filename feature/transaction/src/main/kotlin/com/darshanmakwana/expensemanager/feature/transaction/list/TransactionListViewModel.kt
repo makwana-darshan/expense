@@ -25,6 +25,7 @@ import com.darshanmakwana.expensemanager.core.model.Transaction
 import com.darshanmakwana.expensemanager.core.model.TransactionGroup
 import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.model.TransactionUiItem
+import com.darshanmakwana.expensemanager.core.model.isTransfer
 import com.darshanmakwana.expensemanager.core.model.milliToDouble
 import com.darshanmakwana.expensemanager.core.model.toMilli
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
@@ -33,6 +34,7 @@ import com.darshanmakwana.expensemanager.core.repository.AnalyticsEvents
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsParams
 import com.darshanmakwana.expensemanager.core.repository.AnalyticsRepository
 import com.darshanmakwana.expensemanager.core.repository.ImageStorageRepository
+import com.darshanmakwana.expensemanager.core.repository.TransactionRepository
 import com.darshanmakwana.expensemanager.core.settings.domain.repository.NumberFormatRepository
 import com.darshanmakwana.expensemanager.feature.transaction.search.CategoryDisplayNames
 import com.darshanmakwana.expensemanager.feature.transaction.search.amountSearchFields
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -74,6 +77,7 @@ class TransactionListViewModel(
     private val updateTransactionListAmountRangeUseCase: UpdateTransactionListAmountRangeUseCase,
     private val numberFormatRepository: NumberFormatRepository,
     categoryDisplayNames: CategoryDisplayNames = CategoryDisplayNames.Stored,
+    private val transactionRepository: TransactionRepository? = null,
 ) : ViewModel() {
 
     private val _transactions = MutableStateFlow(TransactionListState(emptyList(), isLoading = true))
@@ -115,15 +119,27 @@ class TransactionListViewModel(
         val debtsAndRange = combine(debts, getTransactionListAmountRangeUseCase()) { debtActivity, range ->
             debtActivity to range
         }
+        val fullLedger = combine(
+            transactionRepository?.getAllTransaction() ?: flowOf(null),
+            if (transactionRepository != null) getDebtActivityUseCase(allTime = true) else flowOf(null),
+        ) { allTx, allDebt ->
+            allTx to allDebt
+        }
 
         combine(
             getCurrencyUseCase.invoke(),
             source,
             searchQuery,
             categoryDisplayNames.lookup(),
-            debtsAndRange,
-        ) { currency, transactions, query, displayName, (debtActivity, range) ->
+            combine(debtsAndRange, fullLedger) { dr, fl -> dr to fl },
+        ) { currency, transactions, query, displayName, extra ->
+            val (debtActivity, range) = extra.first
+            val (allTx, allDebt) = extra.second
             amountRange = range
+
+            val ledgerTransactions = allTx ?: transactions.orEmpty()
+            val ledgerDebts = allDebt ?: debtActivity
+            val remainingBalances = computeAccountRemainingBalances(ledgerTransactions, ledgerDebts)
 
             // Formatted once here: the search matches the amount as shown, and the rows reuse it.
             val matchingWithAmount = transactions.orEmpty()
@@ -164,16 +180,31 @@ class TransactionListViewModel(
 
             // Only what has actually happened: a recurring rule logs each occurrence on its day.
             val rows = matchingWithAmount.map { (transaction, amount) ->
+                val txRemaining = remainingBalances.transactionBalances[transaction.id]
                 ListRow(
                     date = transaction.createdOn,
                     transaction = transaction,
-                    item = transaction.toTransactionUIModel(amount),
+                    item = transaction.toTransactionUIModel(
+                        amount = amount,
+                        fromAccountRemainingBalance = txRemaining?.first?.let {
+                            getFormattedAmountUseCase.invoke(it, currency)
+                        },
+                        toAccountRemainingBalance = txRemaining?.second?.let {
+                            getFormattedAmountUseCase.invoke(it, currency)
+                        },
+                    ),
                 )
             } + matchingDebts.map { (activity, amount) ->
+                val debtRemaining = remainingBalances.debtBalances[activity.entry.id]
                 ListRow(
                     date = activity.entry.date,
                     transaction = null,
-                    item = activity.toTransactionUiItem(amount),
+                    item = activity.toTransactionUiItem(
+                        amount = amount,
+                        remainingBalance = debtRemaining?.let {
+                            getFormattedAmountUseCase.invoke(it, currency)
+                        },
+                    ),
                 )
             }
             val groupedItem = rows.sortedByDescending { it.date }.groupBy {
@@ -384,7 +415,10 @@ private data class ListRow(val date: Instant, val transaction: Transaction?, val
  * A debt entry as a list row. Money leaving the account (lent, paid back) shows like an expense,
  * money coming in (borrowed, got back) like income; the screen titles it "Lent to Ravi" etc.
  */
-private fun DebtActivity.toTransactionUiItem(amount: Amount): TransactionUiItem = TransactionUiItem(
+private fun DebtActivity.toTransactionUiItem(
+    amount: Amount,
+    remainingBalance: Amount? = null,
+): TransactionUiItem = TransactionUiItem(
     id = entry.id,
     amount = amount,
     notes = entry.note.ifBlank { null },
@@ -395,7 +429,104 @@ private fun DebtActivity.toTransactionUiItem(amount: Amount): TransactionUiItem 
     fromAccountName = account.name,
     fromAccountIcon = account.storedIcon,
     debtKind = entry.kind,
+    fromAccountRemainingBalance = remainingBalance,
 )
+
+internal data class RemainingLedgerBalances(
+    val transactionBalances: Map<String, Pair<Double, Double?>>,
+    val debtBalances: Map<String, Double>,
+)
+
+private sealed interface LedgerBalanceEvent {
+    val instant: Instant
+    val id: String
+
+    data class Tx(val transaction: Transaction) : LedgerBalanceEvent {
+        override val instant: Instant get() = transaction.createdOn
+        override val id: String get() = transaction.id
+    }
+
+    data class Debt(val activity: DebtActivity) : LedgerBalanceEvent {
+        override val instant: Instant get() = activity.entry.date
+        override val id: String get() = activity.entry.id
+    }
+}
+
+/**
+ * Walks backwards from each account's live balance across all transactions and debt movements
+ * so every row displays the remaining balance of the account(s) used right after that entry.
+ */
+internal fun computeAccountRemainingBalances(
+    transactions: List<Transaction>,
+    debts: List<DebtActivity>,
+): RemainingLedgerBalances {
+    if (transactions.isEmpty() && debts.isEmpty()) {
+        return RemainingLedgerBalances(emptyMap(), emptyMap())
+    }
+    val runningBalances = mutableMapOf<String, Double>()
+    transactions.forEach { tx ->
+        if (tx.fromAccount.id.isNotBlank()) {
+            runningBalances.putIfAbsent(tx.fromAccount.id, tx.fromAccount.amount)
+        }
+        tx.toAccount?.let { to ->
+            if (to.id.isNotBlank()) {
+                runningBalances.putIfAbsent(to.id, to.amount)
+            }
+        }
+    }
+    debts.forEach { debt ->
+        if (debt.account.id.isNotBlank()) {
+            runningBalances.putIfAbsent(debt.account.id, debt.account.amount)
+        }
+    }
+
+    val events = buildList<LedgerBalanceEvent>(transactions.size + debts.size) {
+        transactions.forEach { add(LedgerBalanceEvent.Tx(it)) }
+        debts.forEach { add(LedgerBalanceEvent.Debt(it)) }
+    }.sortedWith(compareByDescending<LedgerBalanceEvent> { it.instant }.thenByDescending { it.id })
+
+    val txBalances = HashMap<String, Pair<Double, Double?>>(transactions.size)
+    val debtBalances = HashMap<String, Double>(debts.size)
+
+    events.forEach { event ->
+        when (event) {
+            is LedgerBalanceEvent.Tx -> {
+                val tx = event.transaction
+                val fromId = tx.fromAccount.id
+                val fromAfter = runningBalances[fromId] ?: tx.fromAccount.amount
+                val toAccount = tx.toAccount?.takeIf { tx.type.isTransfer() && it.id.isNotBlank() }
+                val toAfter = toAccount?.let { runningBalances[it.id] ?: it.amount }
+
+                txBalances[tx.id] = fromAfter to toAfter
+
+                if (fromId.isNotBlank()) {
+                    val deltaFrom = when (tx.type) {
+                        TransactionType.INCOME -> tx.amount.amount
+                        TransactionType.EXPENSE, TransactionType.TRANSFER -> -tx.amount.amount
+                    }
+                    runningBalances[fromId] = fromAfter - deltaFrom
+                }
+                if (toAccount != null && toAfter != null) {
+                    runningBalances[toAccount.id] = toAfter - tx.amount.amount
+                }
+            }
+
+            is LedgerBalanceEvent.Debt -> {
+                val debt = event.activity
+                val accountId = debt.account.id
+                val after = runningBalances[accountId] ?: debt.account.amount
+                debtBalances[debt.entry.id] = after
+
+                if (accountId.isNotBlank()) {
+                    val delta = debt.entry.kind.accountSign * debt.entry.amountMilli.milliToDouble()
+                    runningBalances[accountId] = after - delta
+                }
+            }
+        }
+    }
+
+    return RemainingLedgerBalances(txBalances, debtBalances)
+}
 
 private const val DEBT_ROW_ICON = "diversity"
 private const val DEBT_ROW_COLOR = "#FF7E57C2"

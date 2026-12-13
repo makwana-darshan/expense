@@ -63,6 +63,7 @@ import com.darshanmakwana.expensemanager.feature.account.selection.AccountItemDe
 import com.darshanmakwana.expensemanager.feature.account.selection.AccountSelectionScreen
 import com.darshanmakwana.expensemanager.feature.debt.R
 import com.darshanmakwana.expensemanager.feature.debt.accountLabelRes
+import com.darshanmakwana.expensemanager.feature.debt.descriptionRes
 import com.darshanmakwana.expensemanager.feature.debt.labelRes
 import com.darshanmakwana.expensemanager.feature.transaction.numberpad.NumberPadDialogView
 import kotlin.time.Clock
@@ -145,39 +146,75 @@ private fun EntryForm(state: DebtEntryState, onAction: (DebtEntryAction) -> Unit
         modifier = modifier.padding(horizontal = EmTheme.spacing.lg),
         verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.lg),
     ) {
-        FlowRow(
-            modifier = Modifier.padding(top = EmTheme.spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(EmTheme.spacing.sm),
-        ) {
-            DebtEntryKind.entries.forEach { kind ->
-                EmChip(
-                    label = stringResource(kind.labelRes()),
-                    selected = state.kind == kind,
-                    onClick = { onAction(DebtEntryAction.SelectKind(kind)) },
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.xs)) {
+            FlowRow(
+                modifier = Modifier.padding(top = EmTheme.spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(EmTheme.spacing.sm),
+            ) {
+                DebtEntryKind.entries.forEach { kind ->
+                    EmChip(
+                        label = stringResource(kind.labelRes()),
+                        selected = state.kind == kind,
+                        onClick = { onAction(DebtEntryAction.SelectKind(kind)) },
+                    )
+                }
             }
+            EmText(
+                text = stringResource(state.kind.descriptionRes()),
+                role = EmTextRole.Supporting,
+                color = EmTextColor.Supporting,
+            )
         }
 
         PersonField(state = state, onAction = onAction)
 
-        EmAmountField(
-            value = state.amount.value,
-            onValueChange = { state.amount.onValueChange?.invoke(it) },
-            label = stringResource(id = R.string.debt_amount),
-            modifier = Modifier.fillMaxWidth(),
-            isError = state.amount.valueError,
-            errorMessage = stringResource(R.string.debt_amount_error),
-            trailing = {
-                EmIconButton(
-                    icon = Icons.Outlined.Calculate,
-                    contentDescription = stringResource(Res.string.a11y_open_calculator),
-                    onClick = {
-                        focusManager.clearFocus(force = true)
-                        onAction(DebtEntryAction.ShowNumberPad)
-                    },
-                )
-            },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.xs)) {
+            EmAmountField(
+                value = state.amount.value,
+                onValueChange = { state.amount.onValueChange?.invoke(it) },
+                label = stringResource(id = R.string.debt_amount),
+                modifier = Modifier.fillMaxWidth(),
+                isError = state.amount.valueError,
+                errorMessage = stringResource(R.string.debt_amount_error),
+                trailing = {
+                    EmIconButton(
+                        icon = Icons.Outlined.Calculate,
+                        contentDescription = stringResource(Res.string.a11y_open_calculator),
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            onAction(DebtEntryAction.ShowNumberPad)
+                        },
+                    )
+                },
+            )
+            if (!state.isEditing && state.openBalanceMilli != 0L) {
+                val balanceSummary = if (state.openBalanceMilli > 0L) {
+                    stringResource(R.string.debt_open_balance_owes_you, state.openBalanceText)
+                } else {
+                    stringResource(R.string.debt_open_balance_you_owe, state.openBalanceText)
+                }
+                val canFillFull = (state.kind == DebtEntryKind.PAID && state.openBalanceMilli < 0L) ||
+                    (state.kind == DebtEntryKind.RECEIVED && state.openBalanceMilli > 0L)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    EmText(
+                        text = balanceSummary,
+                        role = EmTextRole.Supporting,
+                        color = EmTextColor.Supporting,
+                    )
+                    if (canFillFull) {
+                        EmChip(
+                            label = stringResource(R.string.debt_use_full_amount, state.openBalanceText),
+                            onClick = { onAction(DebtEntryAction.UseFullBalance) },
+                            variant = EmChipVariant.Suggestion,
+                        )
+                    }
+                }
+            }
+        }
 
         AccountSection(state = state, onAction = onAction)
 
@@ -306,7 +343,14 @@ private fun AccountSection(state: DebtEntryState, onAction: (DebtEntryAction) ->
             }
         }
         val account = state.selectedAccount
-        if (state.linkAccount && account != null) {
+        if (state.accounts.isEmpty()) {
+            Spacer(modifier = Modifier.height(EmTheme.spacing.sm))
+            EmText(
+                text = stringResource(R.string.debt_no_accounts_hint),
+                role = EmTextRole.Supporting,
+                color = EmTextColor.Supporting,
+            )
+        } else if (state.linkAccount && account != null) {
             Spacer(modifier = Modifier.height(EmTheme.spacing.sm))
             AccountItem(
                 name = account.name,

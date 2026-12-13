@@ -19,4 +19,7 @@ data class AdvancedSettingState(
     val isCompactSummary: Boolean = false,
     /** Bottom-bar tab the app opens on. */
     val landingPage: LandingPage = LandingPage.HOME,
+    val userName: String? = null,
+    val showNameSheet: Boolean = false,
+    val nameInput: String = "",
 )

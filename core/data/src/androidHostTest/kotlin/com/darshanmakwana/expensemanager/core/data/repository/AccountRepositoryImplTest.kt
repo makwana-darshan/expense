@@ -183,6 +183,14 @@ class AccountRepositoryImplTest : BaseCoroutineTest() {
         Truth.assertThat((two as Resource.Success).data.isLastAccount).isFalse()
     }
 
+    @Test
+    fun findAccountTrimsWhitespaceFromStoredName() = runTest {
+        addAccountAndAssert(FAKE_ACCOUNT.copy(name = "  online  "))
+
+        val found = accountRepository.findAccount(FAKE_ACCOUNT.id)
+        Truth.assertThat((found as Resource.Success).data.name).isEqualTo("online")
+    }
+
     private suspend fun addAccountAndAssert(account: Account) {
         val result = accountRepository.addAccount(account)
         Truth.assertThat(result).isNotNull()

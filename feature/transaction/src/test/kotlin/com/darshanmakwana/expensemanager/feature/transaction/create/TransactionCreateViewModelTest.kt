@@ -645,6 +645,52 @@ class TransactionCreateViewModelTest : BaseCoroutineTest() {
     }
 
     @Test
+    fun `quick picks match active transaction type and hide with scan receipt on transfer or card bill`() = runTest {
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(
+            flowOf(listOf(account("cash"), creditAccount("card", amount = -500.0))),
+        )
+        whenever(getAllCategoryUseCase.invoke()).thenReturn(
+            flowOf(
+                listOf(
+                    category("food"),
+                    category("salary").copy(type = CategoryType.INCOME),
+                ),
+            ),
+        )
+        whenever(getFrequentTransactionsUseCase.invoke(any())).thenReturn(
+            flowOf(
+                listOf(
+                    FrequentTransaction(TransactionType.EXPENSE, "food", "cash", 20.0, "Tea", useCount = 4),
+                    FrequentTransaction(TransactionType.INCOME, "salary", "cash", 100.0, "Bonus", useCount = 3),
+                ),
+            ),
+        )
+        whenever(numberFormatRepository.formatForEditing(20.0)).thenReturn("20.00")
+        whenever(numberFormatRepository.formatForEditing(100.0)).thenReturn("100.00")
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.quickPicks.map { it.notes }).containsExactly("Tea")
+        assertThat(viewModel.state.value.canScanReceipt).isTrue()
+
+        viewModel.processAction(TransactionCreateAction.ChangeTransactionType(TransactionType.INCOME))
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.quickPicks.map { it.notes }).containsExactly("Bonus")
+        assertThat(viewModel.state.value.canScanReceipt).isTrue()
+
+        viewModel.processAction(TransactionCreateAction.ChangeTransactionType(TransactionType.TRANSFER))
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.quickPicks).isEmpty()
+        assertThat(viewModel.state.value.canScanReceipt).isFalse()
+
+        viewModel.processAction(TransactionCreateAction.ToggleCardBillPayment)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.isCardBillPayment).isTrue()
+        assertThat(viewModel.state.value.quickPicks).isEmpty()
+        assertThat(viewModel.state.value.canScanReceipt).isFalse()
+    }
+
+    @Test
     fun `editing a transaction offers no quick picks`() {
         // onCreate already built a new-transaction view model, which does load quick picks.
         clearInvocations(getFrequentTransactionsUseCase)
@@ -1004,6 +1050,147 @@ class TransactionCreateViewModelTest : BaseCoroutineTest() {
 
         assertThat(viewModel.state.value.selectedToAccount.id).isEqualTo("card2")
         assertThat(viewModel.state.value.amount.value).isEqualTo("820.00")
+    }
+
+    // endregion
+
+    // region Quick add money & transfer presets
+
+    @Test
+    fun `opening with initialType INCOME and fromAccountId pre-selects income and account`() = runTest {
+        val online = account("online")
+        val cash = account("cash")
+        val gift = category("gift").copy(type = CategoryType.INCOME)
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(online, cash)))
+        whenever(getAllCategoryUseCase.invoke()).thenReturn(flowOf(listOf(category("food"), gift)))
+
+        viewModel = createViewModel(
+            SavedStateHandle(
+                mapOf(
+                    ExpenseManagerArgsNames.INITIAL_TYPE to TransactionType.INCOME.name,
+                    ExpenseManagerArgsNames.FROM_ACCOUNT_ID to "cash",
+                ),
+            ),
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertThat(state.transactionType).isEqualTo(TransactionType.INCOME)
+        assertThat(state.selectedFromAccount.id).isEqualTo("cash")
+        assertThat(state.selectedCategory.id).isEqualTo("gift")
+    }
+
+    @Test
+    fun `opening with initialType TRANSFER and account pair pre-selects cash to online and swap flips them`() = runTest {
+        val online = account("online")
+        val cash = account("cash")
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(online, cash)))
+
+        viewModel = createViewModel(
+            SavedStateHandle(
+                mapOf(
+                    ExpenseManagerArgsNames.INITIAL_TYPE to TransactionType.TRANSFER.name,
+                    ExpenseManagerArgsNames.FROM_ACCOUNT_ID to "cash",
+                    ExpenseManagerArgsNames.TO_ACCOUNT_ID to "online",
+                ),
+            ),
+        )
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.transactionType).isEqualTo(TransactionType.TRANSFER)
+        assertThat(viewModel.state.value.selectedFromAccount.id).isEqualTo("cash")
+        assertThat(viewModel.state.value.selectedToAccount.id).isEqualTo("online")
+
+        viewModel.processAction(TransactionCreateAction.SwapTransferAccounts)
+
+        assertThat(viewModel.state.value.selectedFromAccount.id).isEqualTo("online")
+        assertThat(viewModel.state.value.selectedToAccount.id).isEqualTo("cash")
+    }
+
+    // endregion
+
+    // region Save account prompt for expenses
+
+    @Test
+    fun `saving new expense with multiple accounts asks which account to use and saves on confirmation`() = runTest {
+        val online = account("online")
+        val cash = account("cash")
+        val card = creditAccount("card", amount = -500.0)
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(online, cash, card)))
+        whenever(numberFormatRepository.parseToDouble("110")).thenReturn(110.0)
+        whenever(getFormattedAmountUseCase.invoke(eq(110.0), any())).thenReturn(Amount(110.0, "$110.0"))
+        whenever(addTransactionUseCase.invoke(any())).thenReturn(Resource.Success(true))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processAction(TransactionCreateAction.SetNumberPadValue("110"))
+        viewModel.state.value.notes.onValueChange?.invoke("Lunch")
+        viewModel.processAction(TransactionCreateAction.Save)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.showSaveAccountPrompt).isTrue()
+        assertThat(viewModel.state.value.saveAccountPromptAmount).isEqualTo("$110.0")
+        verify(addTransactionUseCase, never()).invoke(any())
+
+        val cashUi = viewModel.state.value.accounts.first { it.id == "cash" }
+        viewModel.processAction(TransactionCreateAction.ConfirmSaveWithAccount(cashUi))
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.showSaveAccountPrompt).isFalse()
+        val captor = org.mockito.kotlin.argumentCaptor<Transaction>()
+        verify(addTransactionUseCase).invoke(captor.capture())
+        assertThat(captor.firstValue.fromAccountId).isEqualTo("cash")
+        assertThat(captor.firstValue.amount.amount).isEqualTo(110.0)
+        assertThat(captor.firstValue.notes).isEqualTo("Lunch")
+        verify(appComposeNavigator).popBackStack()
+    }
+
+    @Test
+    fun `saving new expense after picking an account on the form saves directly without prompting`() = runTest {
+        val online = account("online")
+        val cash = account("cash")
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(online, cash)))
+        whenever(numberFormatRepository.parseToDouble("75")).thenReturn(75.0)
+        whenever(addTransactionUseCase.invoke(any())).thenReturn(Resource.Success(true))
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val cashUi = viewModel.state.value.accounts.first { it.id == "cash" }
+        viewModel.processAction(TransactionCreateAction.ShowAccountSelection(AccountSelection.FROM_ACCOUNT))
+        viewModel.processAction(TransactionCreateAction.SelectAccount(cashUi))
+        viewModel.processAction(TransactionCreateAction.SetNumberPadValue("75"))
+        viewModel.state.value.notes.onValueChange?.invoke("Coffee")
+        viewModel.processAction(TransactionCreateAction.Save)
+        advanceUntilIdle()
+
+        assertThat(viewModel.state.value.showSaveAccountPrompt).isFalse()
+        val captor = org.mockito.kotlin.argumentCaptor<Transaction>()
+        verify(addTransactionUseCase).invoke(captor.capture())
+        assertThat(captor.firstValue.fromAccountId).isEqualTo("cash")
+    }
+
+    @Test
+    fun `dismissing save account prompt hides prompt without saving`() = runTest {
+        val online = account("online")
+        val cash = account("cash")
+        whenever(getAllAccountsUseCase.invoke()).thenReturn(flowOf(listOf(online, cash)))
+        whenever(numberFormatRepository.parseToDouble("40")).thenReturn(40.0)
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.processAction(TransactionCreateAction.SetNumberPadValue("40"))
+        viewModel.state.value.notes.onValueChange?.invoke("Snacks")
+        viewModel.processAction(TransactionCreateAction.Save)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.showSaveAccountPrompt).isTrue()
+
+        viewModel.processAction(TransactionCreateAction.DismissSaveAccountPrompt)
+        advanceUntilIdle()
+        assertThat(viewModel.state.value.showSaveAccountPrompt).isFalse()
+        verify(addTransactionUseCase, never()).invoke(any())
     }
 
     // endregion

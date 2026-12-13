@@ -310,6 +310,11 @@ private fun TransactionListScreen(
                                 .padding(horizontal = EmTheme.spacing.lg, vertical = EmTheme.spacing.xxs),
                             position = entry.position,
                         ) {
+                            val isTransfer = item.toAccountName?.isNotBlank() == true
+                            val fromRemainingLabel = item.fromAccountRemainingBalance?.amountString?.let { balance ->
+                                if (isTransfer) balance else stringResource(R.string.remaining_balance, balance)
+                            }
+                            val toRemainingLabel = item.toAccountRemainingBalance?.amountString
                             TransactionItem(
                                 modifier = Modifier.fillMaxWidth(),
                                 // A debt entry reads "Lent to Ravi"; categoryName holds the person's name.
@@ -339,6 +344,8 @@ private fun TransactionListScreen(
                                 toAccountName = item.toAccountName,
                                 toAccountIcon = item.toAccountIcon?.name,
                                 toAccountColor = item.toAccountIcon?.backgroundColor,
+                                fromAccountRemainingLabel = fromRemainingLabel,
+                                toAccountRemainingLabel = toRemainingLabel,
                                 onClick = clickHandler ?: {},
                                 // Swipe to reveal edit/delete (also offered to TalkBack as actions). Debt entries
                                 // are deleted from their own screen, where the account effect is explained.

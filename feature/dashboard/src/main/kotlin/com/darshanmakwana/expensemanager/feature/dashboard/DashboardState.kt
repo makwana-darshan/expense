@@ -7,7 +7,6 @@ import com.darshanmakwana.expensemanager.core.model.CloudSyncState
 import com.darshanmakwana.expensemanager.core.model.DashboardSection
 import com.darshanmakwana.expensemanager.core.model.DateRangeModel
 import com.darshanmakwana.expensemanager.core.model.ExpenseFlowState
-import com.darshanmakwana.expensemanager.core.model.RecurringTransaction
 import com.darshanmakwana.expensemanager.core.model.ReminderTimeState
 import com.darshanmakwana.expensemanager.core.model.TransactionUiItem
 
@@ -23,8 +22,6 @@ data class DashboardState(
     val transactionCount: Int = 0,
     /** Set while automatic backups are failing and the warning isn't snoozed. */
     val backupWarning: AutoBackupError? = null,
-    /** The "Upcoming" card: planned recurring entries, below the transactions. */
-    val upcoming: UpcomingUi = UpcomingUi(),
     /** People & debts card: open totals, formatted; null when nothing is owed either way. */
     val debtTotals: DebtTotalsUi? = null,
     /** True once the debt totals have loaded, so the empty card can't flash up before them. */
@@ -53,6 +50,10 @@ data class DashboardState(
      * can say "You usually log around 9:00 PM" and set the reminder for then. Null: not known yet.
      */
     val suggestedReminderTime: ReminderTimeState? = null,
+    /** Effective user name shown in Home top bar (local preference or Cloud Sync display name). */
+    val userName: String? = null,
+    val showNameSheet: Boolean = false,
+    val nameInput: String = "",
 ) {
     /**
      * The reminders banner, given whether the app may post notifications right now. Only for
@@ -66,22 +67,6 @@ data class DashboardState(
 
 /** Recommendations land better from people who've actually used the app for a while. */
 internal const val SHARE_BANNER_MIN_TRANSACTIONS = 5
-
-/** The next few recurring rules, soonest first, and what all rules add up to over [windowDays]. */
-@Stable
-data class UpcomingUi(
-    val items: List<UpcomingItemUi> = emptyList(),
-    /** Formatted totals over the window; null when nothing of that type is due. */
-    val expenseDue: String? = null,
-    val incomeDue: String? = null,
-    val windowDays: Int = 30,
-)
-
-@Stable
-data class UpcomingItemUi(
-    val rule: RecurringTransaction,
-    val amount: String,
-)
 
 /** What the user will get back and what they owe, for Home's People & debts card. */
 data class DebtTotalsUi(val toGet: String, val toGive: String)

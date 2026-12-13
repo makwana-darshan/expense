@@ -13,4 +13,8 @@ sealed class AccountListAction {
     data class EditAccount(val accountUiModel: AccountUiModel) : AccountListAction()
 
     data class PayBill(val accountUiModel: AccountUiModel) : AccountListAction()
+
+    data class AddMoney(val accountUiModel: AccountUiModel) : AccountListAction()
+
+    data object TransferMoney : AccountListAction()
 }

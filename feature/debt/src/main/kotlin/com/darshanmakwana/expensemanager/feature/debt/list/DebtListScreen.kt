@@ -1,5 +1,6 @@
 package com.darshanmakwana.expensemanager.feature.debt.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CallMade
 import androidx.compose.material.icons.automirrored.outlined.CallReceived
 import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,9 +35,12 @@ import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmChip
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmChipRow
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmEmptyAction
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmEmptyState
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmScaffold
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmSearchField
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmText
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextColor
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextRole
@@ -57,6 +62,10 @@ fun DebtListScreen(viewModel: DebtListViewModel = koinViewModel()) {
 
 @Composable
 private fun DebtListContent(state: DebtListState, onAction: (DebtListAction) -> Unit) {
+    BackHandler(enabled = state.searchQuery.isNotEmpty() || state.filter != DebtListFilter.ALL) {
+        onAction(DebtListAction.ClearFilters)
+    }
+
     EmScaffold(
         topBar = {
             EmTopBar(
@@ -66,13 +75,13 @@ private fun DebtListContent(state: DebtListState, onAction: (DebtListAction) -> 
             )
         },
         bottomBar = {
-            if (state.isLoaded && state.people.isNotEmpty()) {
+            if (state.isLoaded && state.hasAnyPeople) {
                 AddEntryBar(onAction = onAction)
             }
         },
     ) { innerPadding ->
         if (!state.isLoaded) return@EmScaffold
-        if (state.people.isEmpty()) {
+        if (!state.hasAnyPeople) {
             DebtEmptyState(modifier = Modifier.padding(innerPadding), onAction = onAction)
             return@EmScaffold
         }
@@ -87,23 +96,83 @@ private fun DebtListContent(state: DebtListState, onAction: (DebtListAction) -> 
                 bottom = EmTheme.spacing.lg,
             ),
         ) {
-            item {
+            item(key = "totals", contentType = "totals") {
                 DebtTotalsCard(
                     toGet = state.toGet,
                     toGive = state.toGive,
-                    modifier = Modifier.padding(bottom = EmTheme.spacing.lg),
+                    modifier = Modifier.padding(bottom = EmTheme.spacing.md),
                 )
             }
-            itemsIndexed(state.people, key = { _, row -> row.id }) { index, row ->
-                EmCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = EmTheme.spacing.xxs),
-                    position = EmCardPosition.of(index, state.people),
-                ) {
-                    PersonRow(row = row, onClick = { onAction(DebtListAction.OpenPerson(row.id)) })
+            if (state.showSearch) {
+                item(key = "search", contentType = "search") {
+                    EmSearchField(
+                        query = state.searchQuery,
+                        onQueryChange = { onAction(DebtListAction.SetSearchQuery(it)) },
+                        placeholder = stringResource(R.string.debt_search_people),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = EmTheme.spacing.sm),
+                    )
                 }
             }
+            item(key = "filters", contentType = "filters") {
+                FilterChipsRow(
+                    active = state.filter,
+                    onSelect = { onAction(DebtListAction.SetFilter(it)) },
+                    modifier = Modifier.padding(bottom = EmTheme.spacing.md),
+                )
+            }
+            if (state.people.isEmpty()) {
+                item(key = "no_matches", contentType = "no_matches") {
+                    EmEmptyState(
+                        icon = Icons.Outlined.SearchOff,
+                        title = stringResource(R.string.debt_no_matches_title),
+                        body = stringResource(R.string.debt_no_matches_body),
+                        action = EmEmptyAction(stringResource(R.string.debt_clear_filter)) {
+                            onAction(DebtListAction.ClearFilters)
+                        },
+                        compact = true,
+                    )
+                }
+            } else {
+                itemsIndexed(
+                    items = state.people,
+                    key = { _, row -> row.id },
+                    contentType = { _, _ -> "person" },
+                ) { index, row ->
+                    EmCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = EmTheme.spacing.xxs),
+                        position = EmCardPosition.of(index, state.people),
+                    ) {
+                        PersonRow(row = row, onClick = { onAction(DebtListAction.OpenPerson(row.id)) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterChipsRow(
+    active: DebtListFilter,
+    onSelect: (DebtListFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EmChipRow(modifier = modifier) {
+        DebtListFilter.entries.forEach { filter ->
+            val labelRes = when (filter) {
+                DebtListFilter.ALL -> R.string.debt_filter_all
+                DebtListFilter.YOU_GET -> R.string.debt_filter_get
+                DebtListFilter.YOU_GIVE -> R.string.debt_filter_give
+                DebtListFilter.SETTLED -> R.string.debt_filter_settled
+            }
+            EmChip(
+                label = stringResource(labelRes),
+                selected = active == filter,
+                onClick = { onSelect(filter) },
+            )
         }
     }
 }

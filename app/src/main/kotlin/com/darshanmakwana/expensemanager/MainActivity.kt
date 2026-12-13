@@ -152,6 +152,7 @@ internal class MainActivity :
                 val pendingQuickAdd by viewModel.pendingQuickAdd.collectAsStateWithLifecycle()
                 val pendingOpenAutoBackup by viewModel.pendingOpenAutoBackup.collectAsStateWithLifecycle()
                 val pendingSharedReceipt by viewModel.pendingSharedReceipt.collectAsStateWithLifecycle()
+                val pendingAppOpenGreeting by viewModel.pendingAppOpenGreeting.collectAsStateWithLifecycle()
                 val isDarkTheme = shouldUseDarkTheme(theme = currentTheme.mode)
 
                 if (onBoardingStatus != null) {
@@ -185,6 +186,8 @@ internal class MainActivity :
                                 // Same gating again: the receipt waits in its repository.
                                 pendingSharedReceipt = pendingSharedReceipt && onBoardingStatus == true && !showLock,
                                 onSharedReceiptHandled = viewModel::onSharedReceiptHandled,
+                                pendingAppOpenGreeting = pendingAppOpenGreeting && onBoardingStatus == true && !showLock,
+                                onAppOpenGreetingHandled = viewModel::onAppOpenGreetingHandled,
                             )
                         }
 

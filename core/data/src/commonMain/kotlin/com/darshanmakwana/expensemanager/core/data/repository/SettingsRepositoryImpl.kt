@@ -146,4 +146,18 @@ class SettingsRepositoryImpl(
         dataStore.setAutoOpenCalculator(enabled)
         return@withContext Resource.Success(true)
     }
+
+    override fun getUserName(): Flow<String?> = dataStore.getUserName()
+
+    override suspend fun setUserName(name: String?): Resource<Boolean> = withContext(dispatchers.io) {
+        dataStore.setUserName(name)
+        return@withContext Resource.Success(true)
+    }
+
+    override fun isUserNamePrompted(): Flow<Boolean> = dataStore.isUserNamePrompted()
+
+    override suspend fun setUserNamePrompted(prompted: Boolean): Resource<Boolean> = withContext(dispatchers.io) {
+        dataStore.setUserNamePrompted(prompted)
+        return@withContext Resource.Success(true)
+    }
 }

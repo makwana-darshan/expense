@@ -279,4 +279,18 @@ class SettingsRepositoryImplTest : BaseCoroutineTest() {
             Truth.assertThat(awaitItem()).isTrue()
         }
     }
+
+    @Test
+    fun `setUserName trims stores and marks prompted`() = runTest {
+        repository.getUserName().test {
+            Truth.assertThat(awaitItem()).isNull()
+            repository.setUserName("  Darshan  ")
+            Truth.assertThat(awaitItem()).isEqualTo("Darshan")
+            repository.setUserName("   ")
+            Truth.assertThat(awaitItem()).isNull()
+        }
+        repository.isUserNamePrompted().test {
+            Truth.assertThat(awaitItem()).isTrue()
+        }
+    }
 }

@@ -10,7 +10,11 @@ import com.darshanmakwana.expensemanager.core.model.isRecurringOccurrence
 // Moved from core:model so the model has no Android dependency: the date is formatted for display
 // with core:common's DateUtils (SimpleDateFormat). Goes to a DateDisplayFormatter in the
 // KMP groundwork (C6).
-fun Transaction.toTransactionUIModel(amount: Amount): TransactionUiItem = TransactionUiItem(
+fun Transaction.toTransactionUIModel(
+    amount: Amount,
+    fromAccountRemainingBalance: Amount? = null,
+    toAccountRemainingBalance: Amount? = null,
+): TransactionUiItem = TransactionUiItem(
     this.id,
     amount,
     this.notes,
@@ -24,4 +28,6 @@ fun Transaction.toTransactionUIModel(amount: Amount): TransactionUiItem = Transa
     toAccountIcon = this.toAccount?.storedIcon,
     categoryDefaultKey = this.category.defaultKey,
     isRecurring = this.isRecurringOccurrence,
+    fromAccountRemainingBalance = fromAccountRemainingBalance,
+    toAccountRemainingBalance = toAccountRemainingBalance,
 )

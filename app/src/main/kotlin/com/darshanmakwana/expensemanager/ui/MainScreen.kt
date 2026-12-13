@@ -27,6 +27,8 @@ fun MainScreen(
     onOpenAutoBackupHandled: () -> Unit = {},
     pendingSharedReceipt: Boolean = false,
     onSharedReceiptHandled: () -> Unit = {},
+    pendingAppOpenGreeting: Boolean = false,
+    onAppOpenGreetingHandled: () -> Unit = {},
 ) {
     ExpenseManagerTheme(isDarkTheme = isDarkTheme) {
         val navHostController = rememberNavController()
@@ -88,6 +90,8 @@ fun MainScreen(
             componentProvider,
             navHostController,
             landingScreen,
+            pendingAppOpenGreeting = pendingAppOpenGreeting,
+            onAppOpenGreetingHandled = onAppOpenGreetingHandled,
         )
     }
 }

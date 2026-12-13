@@ -53,16 +53,23 @@ import com.darshanmakwana.expensemanager.core.designsystem.components.Attachment
 import com.darshanmakwana.expensemanager.core.designsystem.components.AttachmentThumbnail
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmAmountField
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomActionBar
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomSheet
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmChip
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmConfirm
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmDeleteConfirm
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmHeaderAction
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmIconButton
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmModalSheet
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmPickerField
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmPreviews
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmScaffold
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmSection
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmSectionHeader
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmSettingItem
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmSnackbarHostState
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmText
@@ -95,6 +102,7 @@ import com.darshanmakwana.expensemanager.core.model.ReminderTimeState
 import com.darshanmakwana.expensemanager.core.model.StoredIcon
 import com.darshanmakwana.expensemanager.core.model.TextFieldValue
 import com.darshanmakwana.expensemanager.core.model.TransactionType
+import com.darshanmakwana.expensemanager.core.model.isTransfer
 import com.darshanmakwana.expensemanager.core.repository.ShareRepository
 import com.darshanmakwana.expensemanager.feature.account.selection.AccountItem
 import com.darshanmakwana.expensemanager.feature.account.selection.AccountItemDefaults
@@ -188,17 +196,18 @@ private fun TransactionCreateScreenContent(
             onDismiss = { onAction.invoke(TransactionCreateAction.DismissDeleteDialog) },
         )
     } else if (state.showNumberPad) {
+        val showScanReceipt = state.canScanReceipt && !state.transactionType.isTransfer() && !state.isCardBillPayment
         NumberPadDialogView(
             initialAmount = state.numberPadInitialAmount,
             onConfirm = { amount ->
                 onAction.invoke(TransactionCreateAction.SetNumberPadValue(amount))
             },
-            header = if (state.quickPicks.isEmpty() && !state.canScanReceipt) {
+            header = if (state.quickPicks.isEmpty() && !showScanReceipt) {
                 null
             } else {
                 {
                     Column(modifier = Modifier.padding(top = EmTheme.spacing.lg)) {
-                        if (state.canScanReceipt) {
+                        if (showScanReceipt) {
                             ScanReceiptChip(
                                 modifier = Modifier.padding(horizontal = EmTheme.spacing.lg),
                                 isReading = state.isReadingReceipt,
@@ -216,6 +225,8 @@ private fun TransactionCreateScreenContent(
                 }
             },
         )
+    } else if (state.showSaveAccountPrompt) {
+        SaveAccountPromptSheet(state, onAction)
     } else if (state.showAccountSelection) {
         AccountSelectionView(state, onAction)
     } else if (state.showAttachmentPicker) {
@@ -333,6 +344,57 @@ private fun AccountSelectionView(
 }
 
 @Composable
+private fun SaveAccountPromptSheet(
+    state: TransactionCreateState,
+    onAction: (TransactionCreateAction) -> Unit,
+) {
+    EmBottomSheet(
+        onDismissRequest = { onAction.invoke(TransactionCreateAction.DismissSaveAccountPrompt) },
+        title = stringResource(R.string.expense_account_prompt_title),
+        actions = {
+            EmButton(
+                text = stringResource(R.string.cancel),
+                onClick = { onAction.invoke(TransactionCreateAction.DismissSaveAccountPrompt) },
+                variant = EmButtonVariant.Secondary,
+                size = EmButtonSize.Medium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+    ) {
+        val amountDisplay = state.saveAccountPromptAmount.ifBlank { state.amount.value }
+        val titleDisplay = state.notes.value.trim()
+        EmText(
+            text = stringResource(R.string.expense_account_prompt_subtitle, amountDisplay, titleDisplay),
+            role = EmTextRole.Supporting,
+            color = EmTextColor.Supporting,
+        )
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(EmTheme.spacing.xxs),
+        ) {
+            state.accounts.forEachIndexed { index, account ->
+                AccountItem(
+                    name = account.name.trim(),
+                    icon = account.storedIcon.name,
+                    iconBackgroundColor = account.storedIcon.backgroundColor,
+                    amount = account.amount.amountString,
+                    subtitle = account.availableCreditLimit?.amountString,
+                    amountTone = account.amountTone,
+                    customImagePath = account.storedIcon.customImagePath,
+                    position = EmCardPosition.of(index, state.accounts),
+                    onClick = {
+                        onAction.invoke(TransactionCreateAction.ConfirmSaveWithAccount(account))
+                    },
+                    trailingContent = {
+                        AccountItemDefaults.ChevronTrailing()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TransactionCreateScreen(
     state: TransactionCreateState,
     onAction: (TransactionCreateAction) -> Unit,
@@ -442,7 +504,8 @@ private fun TransactionCreateContent(
                         },
                     )
 
-                    if (state.canScanReceipt) {
+                    val showScanReceipt = state.canScanReceipt && !state.transactionType.isTransfer() && !state.isCardBillPayment
+                    if (showScanReceipt) {
                         ScanReceiptChip(
                             isReading = state.isReadingReceipt,
                             onClick = {
@@ -576,11 +639,21 @@ private fun TransactionCreateContent(
             enter = fadeIn(tween(200)) + expandVertically(tween(250)),
             exit = fadeOut(tween(150)) + shrinkVertically(tween(200)),
         ) {
-            EmSection(
-                title = stringResource(
-                    id = if (state.isCardBillPayment) R.string.to_credit_card else R.string.to_account,
-                ),
-            ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                EmSectionHeader(
+                    title = stringResource(
+                        id = if (state.isCardBillPayment) R.string.to_credit_card else R.string.to_account,
+                    ),
+                    action = if (!state.isCardBillPayment && state.accounts.size >= 2) {
+                        EmHeaderAction(
+                            label = stringResource(R.string.swap_accounts),
+                            onClick = { onAction.invoke(TransactionCreateAction.SwapTransferAccounts) },
+                        )
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.padding(bottom = EmTheme.spacing.xs),
+                )
                 Column(modifier = Modifier.fillMaxWidth()) {
                     AccountItem(
                         name = state.selectedToAccount.name,
@@ -604,8 +677,8 @@ private fun TransactionCreateContent(
                         EmText(
                             text = stringResource(
                                 R.string.card_bill_transfer_summary,
-                                state.selectedFromAccount.name,
-                                state.selectedToAccount.name,
+                                state.selectedFromAccount.name.trim(),
+                                state.selectedToAccount.name.trim(),
                             ),
                             role = EmTextRole.Supporting,
                             color = EmTextColor.Supporting,

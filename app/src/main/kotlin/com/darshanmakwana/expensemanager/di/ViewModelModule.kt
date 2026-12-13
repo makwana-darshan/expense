@@ -4,7 +4,6 @@ import com.darshanmakwana.expensemanager.MainViewModel
 import com.darshanmakwana.expensemanager.core.designsystem.components.CommonViewModelModule
 import com.darshanmakwana.expensemanager.core.settings.di.CoreSettingsModule
 import com.darshanmakwana.expensemanager.feature.account.di.AccountViewModelModule
-import com.darshanmakwana.expensemanager.feature.analysis.di.AnalysisViewModelModule
 import com.darshanmakwana.expensemanager.feature.budget.di.BudgetViewModelModule
 import com.darshanmakwana.expensemanager.feature.country.di.CountryViewModelModule
 import com.darshanmakwana.expensemanager.feature.currency.di.CurrencyViewModelModule
@@ -42,6 +41,7 @@ val MainViewModelModule = module {
             feedbackRepository = get(),
             appComposeNavigator = get(),
             settingsRepository = get(),
+            observeCloudSyncStateUseCase = get(),
         )
     }
 }
@@ -50,7 +50,6 @@ val ViewModelModule = module {
     includes(
         MainViewModelModule,
         AccountViewModelModule,
-        AnalysisViewModelModule,
         BudgetViewModelModule,
         DebtViewModelModule,
         DashboardViewModelModule,

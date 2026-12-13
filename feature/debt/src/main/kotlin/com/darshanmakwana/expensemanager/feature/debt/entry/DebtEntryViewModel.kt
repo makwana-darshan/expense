@@ -10,6 +10,7 @@ import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.G
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.AccountUiModel
+import com.darshanmakwana.expensemanager.core.model.Currency
 import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.core.model.DebtPerson
 import com.darshanmakwana.expensemanager.core.model.Resource
@@ -50,6 +51,9 @@ data class DebtEntryState(
     val fixedPersonName: String? = null,
     val personName: TextFieldValue<String>,
     val people: List<DebtPerson> = emptyList(),
+    /** Open balance for the selected/matched person (> 0 owes you, < 0 you owe them). */
+    val openBalanceMilli: Long = 0L,
+    val openBalanceText: String = "",
     val amount: TextFieldValue<String>,
     val note: TextFieldValue<String>,
     val linkAccount: Boolean = true,
@@ -69,6 +73,7 @@ sealed class DebtEntryAction {
     data object ClosePage : DebtEntryAction()
     data class SelectKind(val kind: DebtEntryKind) : DebtEntryAction()
     data class PickPerson(val person: DebtPerson) : DebtEntryAction()
+    data object UseFullBalance : DebtEntryAction()
     data object ShowNumberPad : DebtEntryAction()
     data class SetNumberPadValue(val amount: String?) : DebtEntryAction()
     data class SetLinkAccount(val link: Boolean) : DebtEntryAction()
@@ -118,6 +123,8 @@ class DebtEntryViewModel(
 
     // The account stored on the entry being edited, picked once the account list loads.
     private var storedAccountId: String? = null
+    private var balancesByPerson: Map<String, Long> = emptyMap()
+    private var currentCurrency: Currency? = null
 
     private val _state = MutableStateFlow(
         DebtEntryState(
@@ -157,9 +164,20 @@ class DebtEntryViewModel(
             }
         }.launchIn(viewModelScope)
 
-        debtRepository.getPeople()
-            .onEach { people -> _state.update { it.copy(people = people) } }
-            .launchIn(viewModelScope)
+        combine(
+            debtRepository.getPeople(),
+            debtRepository.getEntries(),
+            getCurrencyUseCase(),
+        ) { people, entries, currency ->
+            Triple(people, entries.groupBy { it.personId }.mapValues { DebtLedger.balanceOf(it.value) }, currency)
+        }.onEach { (people, balances, currency) ->
+            balancesByPerson = balances
+            currentCurrency = currency
+            _state.update { current ->
+                val withPeople = current.copy(people = people)
+                withOpenBalance(withPeople)
+            }
+        }.launchIn(viewModelScope)
     }
 
     private suspend fun load() {
@@ -169,18 +187,20 @@ class DebtEntryViewModel(
             storedAccountId = editing.accountId
             val person = debtRepository.findPerson(editing.personId)
             _state.update {
-                it.copy(
-                    isEditing = true,
-                    kind = editing.kind,
-                    fixedPersonName = person?.name,
-                    amount = it.amount.copy(
-                        value = numberFormatRepository.formatForEditing(editing.amountMilli.milliToDouble()),
+                withOpenBalance(
+                    it.copy(
+                        isEditing = true,
+                        kind = editing.kind,
+                        fixedPersonName = person?.name,
+                        amount = it.amount.copy(
+                            value = numberFormatRepository.formatForEditing(editing.amountMilli.milliToDouble()),
+                        ),
+                        note = it.note.copy(value = editing.note),
+                        linkAccount = editing.accountId != null,
+                        date = editing.date,
+                        dueDate = editing.dueDate,
+                        isLoaded = true,
                     ),
-                    note = it.note.copy(value = editing.note),
-                    linkAccount = editing.accountId != null,
-                    date = editing.date,
-                    dueDate = editing.dueDate,
-                    isLoaded = true,
                 )
             }
             return
@@ -207,19 +227,37 @@ class DebtEntryViewModel(
             }
         }
         _state.update {
-            it.copy(
-                fixedPersonName = person?.name,
-                isLoaded = true,
-                // A new entry opens straight on the keypad, like adding a transaction.
-                showNumberPad = !settle,
+            withOpenBalance(
+                it.copy(
+                    fixedPersonName = person?.name,
+                    isLoaded = true,
+                ),
             )
         }
+    }
+
+    private fun withOpenBalance(current: DebtEntryState): DebtEntryState {
+        val typedName = current.personName.value.trim()
+        val activePersonId = personId
+            ?: current.people.find { it.name.equals(typedName, ignoreCase = true) }?.id
+        val balanceMilli = activePersonId?.let { balancesByPerson[it] } ?: 0L
+        val currency = currentCurrency
+        val formatted = if (balanceMilli == 0L || currency == null) {
+            ""
+        } else {
+            getFormattedAmountUseCase(abs(balanceMilli).milliToDouble(), currency).amountString.orEmpty()
+        }
+        return current.copy(openBalanceMilli = balanceMilli, openBalanceText = formatted)
     }
 
     private fun setPersonName(name: String) {
         // Typing a different name forgets a person picked from the suggestions.
         if (_state.value.fixedPersonName == null) personId = null
-        _state.update { it.copy(personName = it.personName.copy(value = name, valueError = false)) }
+        _state.update {
+            withOpenBalance(
+                it.copy(personName = it.personName.copy(value = name, valueError = false)),
+            )
+        }
     }
 
     private fun setAmount(amount: String) {
@@ -241,7 +279,16 @@ class DebtEntryViewModel(
             is DebtEntryAction.PickPerson -> {
                 personId = action.person.id
                 _state.update {
-                    it.copy(personName = it.personName.copy(value = action.person.name, valueError = false))
+                    withOpenBalance(
+                        it.copy(personName = it.personName.copy(value = action.person.name, valueError = false)),
+                    )
+                }
+            }
+
+            DebtEntryAction.UseFullBalance -> {
+                val balance = _state.value.openBalanceMilli
+                if (balance != 0L) {
+                    setAmount(numberFormatRepository.formatForEditing(abs(balance).milliToDouble()))
                 }
             }
 

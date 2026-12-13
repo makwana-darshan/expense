@@ -1,6 +1,7 @@
 package com.darshanmakwana.expensemanager.feature.transaction.list
 
 import app.cash.turbine.test
+import com.darshanmakwana.expensemanager.core.domain.usecase.debt.DebtActivity
 import com.darshanmakwana.expensemanager.core.domain.usecase.debt.GetDebtActivityUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetCurrencyUseCase
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
@@ -13,12 +14,16 @@ import com.darshanmakwana.expensemanager.core.foundation.AppCoroutineDispatchers
 import com.darshanmakwana.expensemanager.core.model.Amount
 import com.darshanmakwana.expensemanager.core.model.AmountRange
 import com.darshanmakwana.expensemanager.core.model.Currency
+import com.darshanmakwana.expensemanager.core.model.DebtEntry
+import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.core.model.Resource
 import com.darshanmakwana.expensemanager.core.model.Transaction
+import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
 import com.darshanmakwana.expensemanager.core.navigation.ExpenseManagerScreens
 import com.darshanmakwana.expensemanager.core.repository.ImageStorageRepository
 import com.darshanmakwana.expensemanager.core.repository.TransactionListFilterRepository
+import com.darshanmakwana.expensemanager.core.repository.TransactionRepository
 import com.darshanmakwana.expensemanager.core.settings.domain.repository.NumberFormatRepository
 import com.darshanmakwana.expensemanager.core.testing.BaseCoroutineTest
 import com.darshanmakwana.expensemanager.core.testing.FAKE_ACCOUNT
@@ -335,5 +340,129 @@ class TransactionListViewModelTest : BaseCoroutineTest() {
 
         assertThat(viewModel.state.value.amountFilterSheet)
             .isEqualTo(AmountFilterSheet(min = "100", max = "250.5", canClear = true))
+    }
+
+    @Test
+    fun `remaining balances track account balances after each expense, income, transfer, and debt`() {
+        val online = FAKE_ACCOUNT.copy(id = "online", name = "online", amount = 6593.0)
+        val cash = FAKE_ACCOUNT.copy(id = "cash", name = "Cash", amount = 3035.0)
+        val t1 = kotlin.time.Instant.fromEpochMilliseconds(1_000L)
+        val t2 = kotlin.time.Instant.fromEpochMilliseconds(2_000L)
+        val t3 = kotlin.time.Instant.fromEpochMilliseconds(3_000L)
+        val t4 = kotlin.time.Instant.fromEpochMilliseconds(4_000L)
+
+        // Chronological effect:
+        // t1: online income +1000 -> online=7543
+        // t2: cash -> online transfer 50 -> cash=3035, online=7593
+        // t3: debt paid 1000 from online -> online=6593? No, put debt at t3 and expense at t4:
+        // t3: online debt paid 900 -> online=6693
+        // t4: online expense 100 -> online=6593
+        val incomeTx = groceries.copy(
+            id = "tx_income",
+            type = TransactionType.INCOME,
+            amount = Amount(1000.0),
+            fromAccount = online,
+            createdOn = t1,
+        )
+        val transferTx = groceries.copy(
+            id = "tx_transfer",
+            type = TransactionType.TRANSFER,
+            amount = Amount(50.0),
+            fromAccount = cash,
+            toAccount = online,
+            createdOn = t2,
+        )
+        val debt = DebtActivity(
+            entry = DebtEntry(
+                id = "debt_1",
+                personId = "p1",
+                kind = DebtEntryKind.PAID,
+                amountMilli = 900_000L,
+                accountId = online.id,
+                date = t3,
+                dueDate = null,
+                note = "",
+                createdOn = t3,
+                updatedOn = t3,
+            ),
+            personName = "Arvind",
+            account = online,
+        )
+        val expenseTx = groceries.copy(
+            id = "tx_expense",
+            type = TransactionType.EXPENSE,
+            amount = Amount(100.0),
+            fromAccount = online,
+            createdOn = t4,
+        )
+
+        val result = computeAccountRemainingBalances(
+            transactions = listOf(incomeTx, transferTx, expenseTx),
+            debts = listOf(debt),
+        )
+
+        assertThat(result.transactionBalances["tx_expense"]).isEqualTo(6593.0 to null)
+        assertThat(result.debtBalances["debt_1"]).isEqualTo(6693.0)
+        assertThat(result.transactionBalances["tx_transfer"]).isEqualTo(3035.0 to 7593.0)
+        assertThat(result.transactionBalances["tx_income"]).isEqualTo(7543.0 to null)
+    }
+
+    @Test
+    fun `state exposes formatted remaining account balance for saved transactions even when filtered`() = runTest {
+        val online = FAKE_ACCOUNT.copy(id = "online", name = "online", amount = 6543.0)
+        val olderExpense = groceries.copy(
+            id = "older",
+            amount = Amount(100.0),
+            fromAccount = online,
+            createdOn = kotlin.time.Instant.fromEpochMilliseconds(1_000L),
+        )
+        val newerExpense = groceries.copy(
+            id = "newer",
+            amount = Amount(50.0),
+            fromAccount = online,
+            createdOn = kotlin.time.Instant.fromEpochMilliseconds(2_000L),
+        )
+
+        val transactionRepository: TransactionRepository = mock()
+        whenever(transactionRepository.getAllTransaction()).thenReturn(flowOf(listOf(olderExpense, newerExpense)))
+        whenever(getCurrencyUseCase.invoke()).thenReturn(flowOf(Currency("₹", "INR")))
+        whenever(getFormattedAmountUseCase.invoke(any(), any())).thenAnswer { invocation ->
+            val value = invocation.getArgument<Double>(0)
+            Amount(value, "₹${value.toInt()}")
+        }
+        // Filtered view shows only the older expense, yet its remaining balance accounts for the newer one.
+        whenever(getTransactionWithFilterUseCase.invoke()).thenReturn(flowOf(listOf(olderExpense)))
+        whenever(getTransactionWithFilterUseCase.allTime()).thenReturn(flowOf(listOf(olderExpense)))
+
+        val vm = TransactionListViewModel(
+            getCurrencyUseCase = getCurrencyUseCase,
+            getFormattedAmountUseCase = getFormattedAmountUseCase,
+            getTransactionWithFilterUseCase = getTransactionWithFilterUseCase,
+            appCoroutineDispatchers = AppCoroutineDispatchers(
+                testCoroutineDispatcher.dispatcher,
+                testCoroutineDispatcher.dispatcher,
+                testCoroutineDispatcher.dispatcher,
+            ),
+            appComposeNavigator = navigator,
+            deleteTransactionUseCase = deleteTransactionUseCase,
+            addTransactionUseCase = addTransactionUseCase,
+            imageStorageRepository = imageStorageRepository,
+            analyticsRepository = mock(),
+            getDebtActivityUseCase = mock<GetDebtActivityUseCase>().also {
+                whenever(it.invoke(any())).thenReturn(flowOf(emptyList()))
+            },
+            getTransactionListAmountRangeUseCase = GetTransactionListAmountRangeUseCase(amountFilterRepository),
+            updateTransactionListAmountRangeUseCase = UpdateTransactionListAmountRangeUseCase(amountFilterRepository),
+            numberFormatRepository = numberFormatRepository,
+            transactionRepository = transactionRepository,
+        )
+
+        advanceUntilIdle()
+
+        val items = vm.state.value.transactionListItem
+            .filterIsInstance<TransactionListItem.TransactionItem>()
+            .map { it.date }
+        assertThat(items).hasSize(1)
+        assertThat(items.first().fromAccountRemainingBalance?.amountString).isEqualTo("₹6593")
     }
 }

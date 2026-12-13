@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darshanmakwana.expensemanager.core.common.utils.AppShareLink
@@ -44,7 +49,9 @@ import com.darshanmakwana.expensemanager.core.common.utils.shareAppMessage
 import com.darshanmakwana.expensemanager.core.designsystem.components.AmountInfoWidget
 import com.darshanmakwana.expensemanager.core.designsystem.components.AmountInfoWidgetCompact
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmBadge
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmBottomSheet
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButton
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonSize
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmButtonVariant
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCard
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmCardPosition
@@ -58,10 +65,12 @@ import com.darshanmakwana.expensemanager.core.designsystem.em.EmProgress
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmScaffold
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmSectionHeader
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmText
+import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextField
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmTextRole
 import com.darshanmakwana.expensemanager.core.designsystem.em.EmTopBar
 import com.darshanmakwana.expensemanager.core.designsystem.em.emColorOf
 import com.darshanmakwana.expensemanager.core.designsystem.resources.Res
+import com.darshanmakwana.expensemanager.core.designsystem.resources.cancel
 import com.darshanmakwana.expensemanager.core.designsystem.resources.ic_no_accounts
 import com.darshanmakwana.expensemanager.core.designsystem.resources.ic_no_transaction
 import com.darshanmakwana.expensemanager.core.designsystem.theme.EmTheme
@@ -76,13 +85,14 @@ import com.darshanmakwana.expensemanager.core.model.DateRangeModel
 import com.darshanmakwana.expensemanager.core.model.DateRangeType
 import com.darshanmakwana.expensemanager.core.model.DebtEntryKind
 import com.darshanmakwana.expensemanager.core.model.ExpenseFlowState
+import com.darshanmakwana.expensemanager.feature.account.R as AccountR
 import com.darshanmakwana.expensemanager.feature.account.list.DashBoardAccountItem
 import com.darshanmakwana.expensemanager.feature.account.list.getRandomAccountUiModel
 import com.darshanmakwana.expensemanager.feature.debt.R as DebtR
 import com.darshanmakwana.expensemanager.feature.debt.list.DebtTotalsCard
-import com.darshanmakwana.expensemanager.feature.filter.FilterView
 import com.darshanmakwana.expensemanager.feature.transaction.list.getTransactionItem
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource as composeStringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -102,11 +112,21 @@ private fun DashboardScaffoldContent(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit,
 ) {
+    if (state.showNameSheet) {
+        UserNameEditorSheet(
+            name = state.nameInput,
+            onNameChange = { onAction(DashboardAction.UpdateNameInput(it)) },
+            onSave = { onAction(DashboardAction.SaveUserName) },
+            onDismiss = { onAction(DashboardAction.DismissNameEditor) },
+        )
+    }
+
     val cloudSync = state.cloudSyncState
     EmScaffold(
         topBar = {
             EmTopBar(
-                title = stringResource(id = R.string.home),
+                title = state.userName ?: stringResource(id = R.string.home),
+                onTitleClick = { onAction(DashboardAction.OpenNameEditor) },
                 actions = {
                     if (cloudSync != null && cloudSync.isSignedIn) {
                         when (cloudSync.status) {
@@ -191,13 +211,6 @@ private fun DashboardScreenContent(
         modifier = modifier,
         contentPadding = PaddingValues(bottom = 78.dp),
     ) {
-        item(key = "filter_view", contentType = "filter") {
-            FilterView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = EmTheme.spacing.sm),
-            )
-        }
         state.backupWarning?.let { warning ->
             item(key = "backup_warning", contentType = "backup_warning") {
                 AutoBackupWarningCard(
@@ -226,7 +239,7 @@ private fun DashboardScreenContent(
                 DashboardSection.CATEGORIES -> Unit
                 DashboardSection.BUDGETS -> Unit
                 DashboardSection.TRANSACTIONS -> transactionsSection(state, onAction)
-                DashboardSection.UPCOMING -> upcomingSection(state, onAction)
+                DashboardSection.UPCOMING -> Unit
                 DashboardSection.DEBTS -> debtsSection(state, onAction)
             }
         }
@@ -312,7 +325,7 @@ private fun LazyListScope.accountsSection(
         Column {
             EmSectionHeader(
                 modifier = Modifier.sectionTitle(),
-                title = stringResource(id = com.darshanmakwana.expensemanager.feature.account.R.string.accounts),
+                title = stringResource(id = AccountR.string.accounts),
                 onViewAllClick = {
                     onAction.invoke(DashboardAction.OpenAccountList)
                 },
@@ -349,6 +362,11 @@ private fun LazyListScope.accountsSection(
                             } else {
                                 null
                             },
+                            onAddMoneyClick = if (it.type != AccountType.CREDIT) {
+                                { onAction.invoke(DashboardAction.AddMoneyToAccount(it)) }
+                            } else {
+                                null
+                            },
                             reservePayBillSpace = hasCreditCard,
                         )
                     }
@@ -356,7 +374,7 @@ private fun LazyListScope.accountsSection(
             } else {
                 EmEmptyState(
                     illustration = painterResource(Res.drawable.ic_no_accounts),
-                    title = stringResource(id = com.darshanmakwana.expensemanager.feature.account.R.string.no_account_available_short),
+                    title = stringResource(id = AccountR.string.no_account_available_short),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     compact = true,
                 )
@@ -473,31 +491,6 @@ private fun LazyListScope.transactionsSection(
     }
 }
 
-/** Planned recurring entries (the Upcoming card). */
-private fun LazyListScope.upcomingSection(
-    state: DashboardState,
-    onAction: (DashboardAction) -> Unit,
-) {
-    item(key = "upcoming_item", contentType = "upcoming") {
-        Column {
-            EmSectionHeader(
-                modifier = Modifier.sectionTitle(),
-                title = stringResource(id = R.string.upcoming),
-                onViewAllClick = if (state.upcoming.items.isEmpty()) {
-                    null
-                } else {
-                    { onAction.invoke(DashboardAction.OpenRecurringList) }
-                },
-            )
-            HomeUpcomingCard(
-                upcoming = state.upcoming,
-                onAction = onAction,
-                modifier = Modifier.padding(horizontal = EmTheme.spacing.lg),
-            )
-        }
-    }
-}
-
 @Composable
 fun IncomeExpenseBalanceView(
     expenseFlowState: ExpenseFlowState,
@@ -607,5 +600,49 @@ private fun AutoBackupWarningCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun UserNameEditorSheet(
+    name: String,
+    onNameChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    EmBottomSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(id = R.string.user_name_sheet_title),
+        actions = {
+            EmButton(
+                text = composeStringResource(Res.string.cancel),
+                onClick = onDismiss,
+                variant = EmButtonVariant.Secondary,
+                size = EmButtonSize.Medium,
+                modifier = Modifier.weight(1f),
+            )
+            EmButton(
+                text = stringResource(id = R.string.user_name_save),
+                onClick = onSave,
+                size = EmButtonSize.Medium,
+                modifier = Modifier.weight(1f),
+            )
+        },
+    ) {
+        EmTextField(
+            value = name,
+            onValueChange = onNameChange,
+            label = stringResource(id = R.string.user_name_label),
+            placeholder = stringResource(id = R.string.user_name_placeholder),
+            leadingIcon = Icons.Outlined.Person,
+            singleLine = true,
+            selectAllOnFocus = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { onSave() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

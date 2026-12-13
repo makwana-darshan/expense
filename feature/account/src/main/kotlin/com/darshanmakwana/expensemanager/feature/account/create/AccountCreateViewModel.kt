@@ -214,7 +214,7 @@ class AccountCreateViewModel(
     }
 
     private fun saveOrUpdateAccount() {
-        val name: String = state.value.name.value
+        val name: String = state.value.name.value.trim()
         val currentBalance: String = state.value.amount.value
         val creditLimit: String = state.value.creditLimit.value
         val color: String = state.value.color.value

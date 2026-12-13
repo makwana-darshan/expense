@@ -10,14 +10,13 @@ enum class HomeScreenBottomBarItems(
     @DrawableRes val iconResourceID: Int,
 ) {
     Home(R.string.title_home, R.drawable.ic_home),
-    Analysis(R.string.analysis, R.drawable.ic_chart),
     Transaction(R.string.transaction, R.drawable.ic_transfer),
 }
 
 /** The tab for Settings → Defaults → "Open the app on". */
 fun LandingPage.toBottomBarItem(): HomeScreenBottomBarItems = when (this) {
     LandingPage.HOME -> HomeScreenBottomBarItems.Home
-    LandingPage.ANALYSIS -> HomeScreenBottomBarItems.Analysis
+    LandingPage.ANALYSIS -> HomeScreenBottomBarItems.Home
     LandingPage.TRANSACTIONS -> HomeScreenBottomBarItems.Transaction
     LandingPage.CATEGORIES -> HomeScreenBottomBarItems.Home
 }

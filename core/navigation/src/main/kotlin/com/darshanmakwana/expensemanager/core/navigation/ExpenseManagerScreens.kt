@@ -74,6 +74,8 @@ sealed class ExpenseManagerScreens {
      * e.g. when adding from the recurring transactions screen. Ignored when editing ([id] set).
      * [payCardAccountId] opens the form pre-configured as a credit card bill payment (Transfer
      * from a regular/online/cash account to that credit card, pre-filled with the card's due balance).
+     * [initialType] pre-selects Income, Expense, or Transfer for a new transaction.
+     * [fromAccountId] and [toAccountId] pre-select the source / destination accounts.
      */
     @Serializable
     data class TransactionCreate(
@@ -82,6 +84,9 @@ sealed class ExpenseManagerScreens {
         // Opened from the system share sheet: prefill from the shared receipt.
         val fromShare: Boolean = false,
         val payCardAccountId: String? = null,
+        val initialType: String? = null,
+        val fromAccountId: String? = null,
+        val toAccountId: String? = null,
     ) : ExpenseManagerScreens()
 
     /** Edits a repeating transaction rule (the parent of every future occurrence). */
@@ -115,6 +120,9 @@ object ExpenseManagerArgsNames {
     const val REPEAT: String = "repeat"
     const val FROM_SHARE: String = "fromShare"
     const val PAY_CARD_ACCOUNT_ID: String = "payCardAccountId"
+    const val INITIAL_TYPE: String = "initialType"
+    const val FROM_ACCOUNT_ID: String = "fromAccountId"
+    const val TO_ACCOUNT_ID: String = "toAccountId"
     const val PERIOD: String = "period"
     const val PERSON_ID: String = "personId"
     const val KIND: String = "kind"

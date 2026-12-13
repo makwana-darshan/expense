@@ -8,6 +8,7 @@ import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.G
 import com.darshanmakwana.expensemanager.core.domain.usecase.settings.currency.GetFormattedAmountUseCase
 import com.darshanmakwana.expensemanager.core.model.AccountType
 import com.darshanmakwana.expensemanager.core.model.AccountUiModel
+import com.darshanmakwana.expensemanager.core.model.TransactionType
 import com.darshanmakwana.expensemanager.core.model.getAvailableCreditLimit
 import com.darshanmakwana.expensemanager.core.model.toAccountUiModel
 import com.darshanmakwana.expensemanager.core.navigation.AppComposeNavigator
@@ -95,6 +96,41 @@ class AccountListViewModel(
         )
     }
 
+    private fun openAddMoney(account: AccountUiModel) {
+        appComposeNavigator.navigate(
+            ExpenseManagerScreens.TransactionCreate(
+                id = null,
+                initialType = TransactionType.INCOME.name,
+                fromAccountId = account.id,
+            ),
+        )
+    }
+
+    private fun openTransfer() {
+        val accounts = _state.value.accounts
+        val regular = accounts.filter { it.type != AccountType.CREDIT }
+        val pair = if (regular.size >= 2) {
+            val cash = regular.firstOrNull { it.name.trim().equals("cash", ignoreCase = true) }
+            if (cash != null) {
+                cash to regular.first { it.id != cash.id }
+            } else {
+                regular[0] to regular[1]
+            }
+        } else if (accounts.size >= 2) {
+            accounts[0] to accounts[1]
+        } else {
+            null
+        }
+        appComposeNavigator.navigate(
+            ExpenseManagerScreens.TransactionCreate(
+                id = null,
+                initialType = TransactionType.TRANSFER.name,
+                fromAccountId = pair?.first?.id,
+                toAccountId = pair?.second?.id,
+            ),
+        )
+    }
+
     fun processAction(action: AccountListAction) {
         when (action) {
             AccountListAction.ClosePage -> closePage()
@@ -102,6 +138,8 @@ class AccountListViewModel(
             is AccountListAction.EditAccount -> openCreateScreen(action.accountUiModel)
             AccountListAction.OpenReOrder -> openAccountReOrderScreen()
             is AccountListAction.PayBill -> openPayCardBill(action.accountUiModel)
+            is AccountListAction.AddMoney -> openAddMoney(action.accountUiModel)
+            AccountListAction.TransferMoney -> openTransfer()
         }
     }
 }
