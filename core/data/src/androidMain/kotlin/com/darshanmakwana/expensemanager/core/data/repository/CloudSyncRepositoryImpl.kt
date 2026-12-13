@@ -523,7 +523,7 @@ class CloudSyncRepositoryImpl(
                     (
                         e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED &&
                             !remoteDocumentExists(uid, COL_ACCOUNTS, accountId)
-                    )
+                        )
                 if (missingRemote) {
                     // Account not yet in Firestore; upload full entity (already has updated balance).
                     pushUpsertDocument(uid, COL_ACCOUNTS, accountId, now)
@@ -602,7 +602,7 @@ class CloudSyncRepositoryImpl(
                 (
                     e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED &&
                         !remoteDocumentExists(uid, collection, id)
-                )
+                    )
             if (missingRemote) {
                 // Never existed remotely (created & deleted locally before upload).
                 return
@@ -616,15 +616,13 @@ class CloudSyncRepositoryImpl(
         uid: String,
         collection: String,
         id: String,
-    ): Boolean {
-        return firestore.pipeline()
-            .documents("${userCollectionPath(uid, collection)}/$id")
-            .limit(1)
-            .execute()
-            .await()
-            .results
-            .isNotEmpty()
-    }
+    ): Boolean = firestore.pipeline()
+        .documents("${userCollectionPath(uid, collection)}/$id")
+        .limit(1)
+        .execute()
+        .await()
+        .results
+        .isNotEmpty()
 
     private suspend fun writeDocumentRespectingImmutables(
         docRef: DocumentReference,
